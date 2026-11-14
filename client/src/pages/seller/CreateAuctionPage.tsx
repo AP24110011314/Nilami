@@ -101,7 +101,7 @@ export const CreateAuctionPage: React.FC = () => {
   };
 
   return (
-    <div className="max-w-3xl mx-auto my-8 bg-nilami-sand-surface rounded-3xl p-6 sm:p-10 border border-nilami-border shadow-xl space-y-8">
+    <div className="max-w-3xl mx-auto my-4 sm:my-8 bg-nilami-sand-surface rounded-2xl sm:rounded-3xl p-4 sm:p-8 md:p-10 border border-nilami-border shadow-xl space-y-6 sm:space-y-8">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Gavel className="w-5 h-5 text-nilami-green-dark" />
@@ -121,7 +121,7 @@ export const CreateAuctionPage: React.FC = () => {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-5 sm:space-y-6">
         {/* Title */}
         <div className="space-y-1.5">
           <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted">
@@ -135,7 +135,7 @@ export const CreateAuctionPage: React.FC = () => {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g. Vintage Rolex Submariner Date 41mm Ref. 126610LV"
-            className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+            className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
           />
         </div>
 
@@ -148,7 +148,7 @@ export const CreateAuctionPage: React.FC = () => {
             <select
               value={category}
               onChange={(e) => setCategory(e.target.value as typeof category)}
-              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark font-semibold"
+              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark font-semibold"
             >
               <option value="electronics">Electronics</option>
               <option value="watches">Horology & Watches</option>
@@ -172,7 +172,7 @@ export const CreateAuctionPage: React.FC = () => {
             <select
               value={condition}
               onChange={(e) => setCondition(e.target.value as typeof condition)}
-              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark font-semibold"
+              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark font-semibold"
             >
               <option value="new">Brand New</option>
               <option value="like_new">Like New / Mint</option>
@@ -195,12 +195,12 @@ export const CreateAuctionPage: React.FC = () => {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Detailed condition notes, included box/papers, serial number, authenticity documentation..."
-            className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark leading-relaxed"
+            className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark leading-relaxed"
           />
         </div>
 
         {/* Pricing (INR Rupees converted to integer paise) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 bg-nilami-sand-light rounded-2xl border border-nilami-border">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4 p-4 sm:p-5 bg-nilami-sand-light rounded-2xl border border-nilami-border">
           <div className="space-y-1.5">
             <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted">
               Starting Price (₹)
@@ -211,7 +211,7 @@ export const CreateAuctionPage: React.FC = () => {
               value={startingPriceRupees}
               onChange={(e) => setStartingPriceRupees(e.target.value)}
               placeholder="e.g. 50000"
-              className="w-full px-3.5 py-2 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
             />
             <span className="text-[10px] text-nilami-text-muted block">Stored as integer paise</span>
           </div>
@@ -225,7 +225,7 @@ export const CreateAuctionPage: React.FC = () => {
               value={reservePriceRupees}
               onChange={(e) => setReservePriceRupees(e.target.value)}
               placeholder="Hidden floor price"
-              className="w-full px-3.5 py-2 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
             />
             <span className="text-[10px] text-nilami-text-muted block">Never leaked to buyers</span>
           </div>
@@ -240,7 +240,7 @@ export const CreateAuctionPage: React.FC = () => {
               value={minIncrementRupees}
               onChange={(e) => setMinIncrementRupees(e.target.value)}
               placeholder="e.g. 1000"
-              className="w-full px-3.5 py-2 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
             />
             <span className="text-[10px] text-nilami-text-muted block">Minimum bid step</span>
           </div>
@@ -257,7 +257,7 @@ export const CreateAuctionPage: React.FC = () => {
               required
               value={startsAt}
               onChange={(e) => setStartsAt(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full min-w-0 max-w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
 
@@ -270,7 +270,7 @@ export const CreateAuctionPage: React.FC = () => {
               required
               value={endsAt}
               onChange={(e) => setEndsAt(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full min-w-0 max-w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
         </div>

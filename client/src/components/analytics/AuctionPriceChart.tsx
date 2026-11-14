@@ -66,14 +66,14 @@ export const AuctionPriceChart: React.FC<AuctionPriceChartProps> = ({ auctionId 
 
   return (
     <div className="bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border shadow-sm space-y-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-nilami-green-dark" />
           <h3 className="text-sm font-display font-bold text-nilami-text">
             Price Progression
           </h3>
         </div>
-        <div className="flex items-center gap-3 text-xs text-nilami-text-secondary">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-nilami-text-secondary">
           <span className="flex items-center gap-1">
             <Users className="w-3.5 h-3.5 text-nilami-tan-dark" />
             <strong className="text-nilami-text">{data.uniqueBidders}</strong> bidders

@@ -95,7 +95,7 @@ export const EditAuctionPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-2xl mx-auto my-8 bg-nilami-sand-surface rounded-3xl p-6 sm:p-10 border border-nilami-border shadow-xl space-y-6">
+    <div className="max-w-2xl mx-auto my-4 sm:my-8 bg-nilami-sand-surface rounded-2xl sm:rounded-3xl p-4 sm:p-8 md:p-10 border border-nilami-border shadow-xl space-y-5 sm:space-y-6">
       <div className="space-y-1">
         <div className="flex items-center gap-2">
           <Gavel className="w-5 h-5 text-nilami-green-dark" />
@@ -132,7 +132,7 @@ export const EditAuctionPage: React.FC = () => {
               maxLength={120}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
 
@@ -144,7 +144,7 @@ export const EditAuctionPage: React.FC = () => {
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value as typeof category)}
-                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
               >
                 <option value="electronics">Electronics</option>
                 <option value="watches">Horology & Watches</option>
@@ -168,7 +168,7 @@ export const EditAuctionPage: React.FC = () => {
               <select
                 value={condition}
                 onChange={(e) => setCondition(e.target.value as typeof condition)}
-                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
               >
                 <option value="new">Brand New</option>
                 <option value="like_new">Like New / Mint</option>
@@ -189,7 +189,7 @@ export const EditAuctionPage: React.FC = () => {
               maxLength={5000}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark leading-relaxed"
+              className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark leading-relaxed"
             />
           </div>
 
@@ -203,7 +203,7 @@ export const EditAuctionPage: React.FC = () => {
                 required
                 value={startingPriceRupees}
                 onChange={(e) => setStartingPriceRupees(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
+                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
               />
             </div>
 
@@ -216,7 +216,7 @@ export const EditAuctionPage: React.FC = () => {
                 required
                 value={minIncrementRupees}
                 onChange={(e) => setMinIncrementRupees(e.target.value)}
-                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
+                className="w-full px-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm font-bold text-nilami-text focus:outline-none focus:border-nilami-green-dark font-mono"
               />
             </div>
           </div>

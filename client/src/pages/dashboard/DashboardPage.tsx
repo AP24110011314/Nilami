@@ -196,7 +196,7 @@ export const DashboardPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex overflow-x-auto gap-2 border-b border-nilami-border/60 pb-2.5 [scrollbar-width:none]">
+      <div className="flex overflow-x-auto gap-2 border-b border-nilami-border/60 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
         <button
           type="button"
           onClick={() => setActiveTab('overview')}
@@ -211,7 +211,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('bids')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'bids'
               ? 'bg-nilami-green-dark text-white shadow-sm'
               : 'text-nilami-text/70 hover:bg-nilami-sand/50'
@@ -229,7 +229,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('wins')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'wins'
               ? 'bg-nilami-green-dark text-white shadow-sm'
               : 'text-nilami-text/70 hover:bg-nilami-sand/50'
@@ -247,7 +247,7 @@ export const DashboardPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('watchlist')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'watchlist'
               ? 'bg-nilami-green-dark text-white shadow-sm'
               : 'text-nilami-text/70 hover:bg-nilami-sand/50'
@@ -266,7 +266,7 @@ export const DashboardPage: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveTab('analytics')}
-            className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+            className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'analytics'
                 ? 'bg-nilami-green-dark text-white shadow-sm'
                 : 'text-nilami-text/70 hover:bg-nilami-sand/50'
@@ -337,42 +337,42 @@ export const DashboardPage: React.FC = () => {
               </Link>
             </div>
           ) : (
-            <div className="divide-y divide-nilami-border/40 bg-nilami-sand-surface rounded-3xl border border-nilami-border overflow-hidden shadow-sm">
+            <div className="divide-y divide-nilami-border/40 bg-nilami-sand-surface rounded-2xl sm:rounded-3xl border border-nilami-border overflow-hidden shadow-sm">
               {(myBids || []).map(({ auction, myHighestBid, leading }) => (
                 <div
                   key={auction.id}
-                  className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-nilami-sand/30 transition"
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-nilami-sand/30 transition"
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
                     <img
                       src={resolveImageUrl(auction.images[0]?.url) || getCategoryFallbackImage(auction.category)}
                       alt=""
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getCategoryFallbackImage(auction.category);
                       }}
-                      className="w-16 h-16 rounded-xl object-cover border border-nilami-border flex-shrink-0"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-nilami-border shrink-0"
                     />
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                         <Link
                           to={`/auctions/${auction.id}`}
-                          className="font-bold text-sm text-nilami-text hover:text-nilami-green-dark transition"
+                          className="font-bold text-sm text-nilami-text hover:text-nilami-green-dark transition truncate block max-w-full"
                         >
                           {auction.title}
                         </Link>
                         {leading ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-green-subtle text-nilami-green-dark border border-nilami-green/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-green-subtle text-nilami-green-dark border border-nilami-green/30 shrink-0">
                             Highest Bidder
                           </span>
                         ) : (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-danger-subtle text-nilami-danger-dark border border-nilami-danger/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-danger-subtle text-nilami-danger-dark border border-nilami-danger/30 shrink-0">
                             Outbid
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-3 text-xs text-nilami-text/60">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-nilami-text/60">
                         <span>
-                          Current Price:{' '}
+                          Current:{' '}
                           <strong className="text-nilami-text">
                             {formatINR(auction.currentPrice)}
                           </strong>
@@ -390,7 +390,7 @@ export const DashboardPage: React.FC = () => {
 
                   <Link
                     to={`/auctions/${auction.id}`}
-                    className="flex items-center gap-1 text-xs font-bold px-3.5 py-1.5 rounded-xl bg-nilami-sand text-nilami-text hover:bg-nilami-sand/80 transition"
+                    className="w-full sm:w-auto justify-center flex items-center gap-1 text-xs font-bold px-4 py-2 sm:py-1.5 rounded-xl bg-nilami-sand text-nilami-text hover:bg-nilami-sand/80 transition"
                   >
                     <span>View Auction</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-nilami-tan-dark" />
@@ -416,33 +416,33 @@ export const DashboardPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-nilami-border/40 bg-nilami-sand-surface rounded-3xl border border-nilami-border overflow-hidden shadow-sm">
+            <div className="divide-y divide-nilami-border/40 bg-nilami-sand-surface rounded-2xl sm:rounded-3xl border border-nilami-border overflow-hidden shadow-sm">
               {(myWins || []).map(({ auction, finalPrice }) => (
                 <div
                   key={auction.id}
-                  className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-nilami-sand/30 transition"
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-nilami-sand/30 transition"
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
                     <img
                       src={resolveImageUrl(auction.images[0]?.url) || getCategoryFallbackImage(auction.category)}
                       alt=""
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getCategoryFallbackImage(auction.category);
                       }}
-                      className="w-16 h-16 rounded-xl object-cover border border-nilami-border flex-shrink-0"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-nilami-border shrink-0"
                     />
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-sm text-nilami-text">
+                    <div className="space-y-1 min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <span className="font-bold text-sm text-nilami-text truncate block max-w-full">
                           {auction.title}
                         </span>
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-green-subtle text-nilami-green-dark border border-nilami-green/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-green-subtle text-nilami-green-dark border border-nilami-green/30 shrink-0">
                           Won
                         </span>
                       </div>
                       <p className="text-xs text-nilami-text/60">
                         Final Price:{' '}
-                        <strong className="text-nilami-text font-mono">
+                        <strong className="text-nilami-text font-mono font-bold">
                           {formatINR(finalPrice)}
                         </strong>
                       </p>
@@ -475,7 +475,7 @@ export const DashboardPage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => setReviewModalAuction({ id: auction.id, title: auction.title })}
-                        className="px-3.5 py-2 bg-nilami-sand hover:bg-nilami-sand/80 text-nilami-text text-xs font-bold rounded-xl border border-nilami-border transition cursor-pointer flex items-center gap-1.5"
+                        className="w-full sm:w-auto justify-center px-3.5 py-2.5 sm:py-2 bg-nilami-sand hover:bg-nilami-sand/80 text-nilami-text text-xs font-bold rounded-xl border border-nilami-border transition cursor-pointer flex items-center gap-1.5"
                       >
                         <MessageSquare className="w-3.5 h-3.5 text-nilami-tan-dark" />
                         <span>Review Seller</span>
@@ -503,35 +503,35 @@ export const DashboardPage: React.FC = () => {
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-nilami-border/40 bg-nilami-sand-surface rounded-3xl border border-nilami-border overflow-hidden shadow-sm">
+            <div className="divide-y divide-nilami-border/40 bg-nilami-sand-surface rounded-2xl sm:rounded-3xl border border-nilami-border overflow-hidden shadow-sm">
               {(myWatchlist || []).map(({ id, auction, reminderMinutesBefore }) => (
                 <div
                   key={id}
-                  className="p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-nilami-sand/30 transition"
+                  className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-nilami-sand/30 transition"
                 >
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
                     <img
                       src={resolveImageUrl(auction.images[0]?.url) || getCategoryFallbackImage(auction.category)}
                       alt=""
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getCategoryFallbackImage(auction.category);
                       }}
-                      className="w-16 h-16 rounded-xl object-cover border border-nilami-border flex-shrink-0"
+                      className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover border border-nilami-border shrink-0"
                     />
-                    <div className="space-y-1">
+                    <div className="space-y-1 min-w-0 flex-1">
                       <Link
                         to={`/auctions/${auction.id}`}
-                        className="font-bold text-sm text-nilami-text hover:text-nilami-green-dark transition"
+                        className="font-bold text-sm text-nilami-text hover:text-nilami-green-dark transition truncate block max-w-full"
                       >
                         {auction.title}
                       </Link>
-                      <div className="flex items-center gap-2 text-xs text-nilami-text/60">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-nilami-text/60">
                         <span>Current: <strong className="text-nilami-text">{formatINR(auction.currentPrice)}</strong></span>
                         {reminderMinutesBefore && (
                           <>
                             <span>•</span>
                             <span className="text-nilami-green-dark font-bold">
-                              {reminderMinutesBefore}m reminder set
+                              {reminderMinutesBefore}m reminder
                             </span>
                           </>
                         )}
@@ -541,7 +541,7 @@ export const DashboardPage: React.FC = () => {
 
                   <Link
                     to={`/auctions/${auction.id}`}
-                    className="flex items-center gap-1 px-4 py-2 bg-nilami-green-dark hover:bg-nilami-green-pressed text-white rounded-xl text-xs font-bold transition shadow-sm"
+                    className="w-full sm:w-auto justify-center flex items-center gap-1 px-4 py-2 bg-nilami-green-dark hover:bg-nilami-green-pressed text-white rounded-xl text-xs font-bold transition shadow-sm"
                   >
                     <span>View & Bid</span>
                     <ArrowUpRight className="w-3.5 h-3.5 text-nilami-sand" />

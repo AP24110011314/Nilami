@@ -63,17 +63,17 @@ export const BidHistory: React.FC<BidHistoryProps> = ({ auctionId, onNewBidCount
               }`}
             >
               <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                   <span className="font-mono font-bold text-nilami-text">
                     {bid.bidderMasked}
                   </span>
                   {index === 0 && (
-                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-green-dark text-white shadow-sm">
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase bg-nilami-green-dark text-white shadow-sm shrink-0">
                       Highest Bid
                     </span>
                   )}
                   {bid.extended && (
-                    <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-nilami-tan text-nilami-warning-dark border border-nilami-border-strong">
+                    <span className="flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold bg-nilami-tan text-nilami-warning-dark border border-nilami-border-strong shrink-0">
                       <Zap className="w-2.5 h-2.5" />
                       +30s Anti-Snipe
                     </span>

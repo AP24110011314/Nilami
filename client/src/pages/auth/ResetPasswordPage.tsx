@@ -73,7 +73,7 @@ export const ResetPasswordPage: React.FC = () => {
   }
 
   return (
-    <div className="max-w-md mx-auto my-12 bg-nilami-sand-surface rounded-3xl p-8 border border-nilami-border shadow-xl space-y-6">
+    <div className="max-w-md mx-auto my-6 sm:my-12 bg-nilami-sand-surface rounded-2xl sm:rounded-3xl p-5 sm:p-8 border border-nilami-border shadow-xl space-y-6">
       <div className="text-center space-y-2">
         <div className="w-12 h-12 rounded-2xl bg-nilami-green-dark text-white flex items-center justify-center mx-auto shadow-sm">
           <Gavel className="w-6 h-6 text-nilami-tan" />
@@ -99,7 +99,7 @@ export const ResetPasswordPage: React.FC = () => {
             New Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="password"
               required
@@ -107,7 +107,7 @@ export const ResetPasswordPage: React.FC = () => {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
         </div>
@@ -117,7 +117,7 @@ export const ResetPasswordPage: React.FC = () => {
             Confirm New Password
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Lock className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="password"
               required
@@ -125,7 +125,7 @@ export const ResetPasswordPage: React.FC = () => {
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
         </div>

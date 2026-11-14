@@ -100,7 +100,7 @@ export const NotificationBell: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-nilami-sand-surface rounded-2xl shadow-xl border border-nilami-border py-2 z-50 overflow-hidden animate-in fade-in duration-150">
+        <div className="fixed sm:absolute inset-x-3 sm:inset-x-auto right-3 sm:right-0 top-16 sm:top-full mt-1 sm:mt-2 w-auto sm:w-96 bg-nilami-sand-surface rounded-2xl shadow-2xl border border-nilami-border py-2 z-50 overflow-hidden animate-in fade-in duration-150 max-h-[80vh] flex flex-col">
           <div className="flex items-center justify-between px-4 py-2.5 border-b border-nilami-border/60">
             <div className="flex items-center gap-2">
               <span className="font-bold text-sm text-nilami-green-dark">

@@ -189,19 +189,25 @@ export const Header: React.FC = () => {
         </div>
       </div>
 
-      {/* Mobile Drawer Menu */}
+      {/* Mobile Drawer Menu & Backdrop */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-nilami-border bg-nilami-ivory-surface px-4 py-4 space-y-4 shadow-lg animate-in fade-in duration-200">
-          <form onSubmit={handleSearchSubmit} className="relative w-full">
-            <Search className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search catalog..."
-              className="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-nilami-ivory border border-nilami-border text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark"
-            />
-          </form>
+        <>
+          <div
+            onClick={() => setMobileMenuOpen(false)}
+            className="fixed inset-0 top-16 z-40 bg-black/40 backdrop-blur-xs md:hidden"
+            aria-hidden="true"
+          />
+          <div className="relative z-50 md:hidden border-t border-nilami-border bg-nilami-ivory-surface px-4 py-4 space-y-4 shadow-xl animate-in slide-in-from-top-2 duration-200">
+            <form onSubmit={handleSearchSubmit} className="relative w-full">
+              <Search className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search catalog..."
+                className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-nilami-ivory border border-nilami-border text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark"
+              />
+            </form>
 
           <nav className="flex flex-col space-y-1 text-sm font-medium text-nilami-text">
             <Link
@@ -278,6 +284,7 @@ export const Header: React.FC = () => {
             )}
           </nav>
         </div>
+        </>
       )}
     </header>
   );

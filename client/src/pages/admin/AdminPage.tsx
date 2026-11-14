@@ -95,40 +95,40 @@ export const AdminPage: React.FC = () => {
 
       {/* KPI Cards */}
       {stats && (
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-4">
-          <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
+          <div className="bg-nilami-sand-surface p-4 sm:p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
               Total GMV
             </span>
-            <p className="text-xl font-black text-nilami-text font-mono">
+            <p className="text-lg sm:text-xl font-black text-nilami-text font-mono">
               {formatINR(stats.gmv)}
             </p>
           </div>
 
-          <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
+          <div className="bg-nilami-sand-surface p-4 sm:p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
               Active Lots
             </span>
-            <p className="text-xl font-black text-nilami-green-dark font-mono">
+            <p className="text-lg sm:text-xl font-black text-nilami-green-dark font-mono">
               {stats.activeAuctionsCount}
             </p>
           </div>
 
-          <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
+          <div className="bg-nilami-sand-surface p-4 sm:p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
               Bids Placed
             </span>
-            <p className="text-xl font-black text-nilami-text font-mono">
+            <p className="text-lg sm:text-xl font-black text-nilami-text font-mono">
               {stats.totalBidsCount}
             </p>
           </div>
 
-          <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
+          <div className="bg-nilami-sand-surface p-4 sm:p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
               Open Risk Flags
             </span>
             <p
-              className={`text-xl font-black font-mono ${
+              className={`text-lg sm:text-xl font-black font-mono ${
                 stats.openFraudFlagsCount > 0
                   ? 'text-nilami-danger-dark animate-pulse'
                   : 'text-nilami-green-dark'
@@ -138,11 +138,11 @@ export const AdminPage: React.FC = () => {
             </p>
           </div>
 
-          <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
+          <div className="bg-nilami-sand-surface p-4 sm:p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1 col-span-2 sm:col-span-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
               Payment Failure
             </span>
-            <p className="text-xl font-black text-nilami-text font-mono">
+            <p className="text-lg sm:text-xl font-black text-nilami-text font-mono">
               {stats.paymentFailureRate}%
             </p>
           </div>
@@ -150,7 +150,7 @@ export const AdminPage: React.FC = () => {
       )}
 
       {/* Tabs */}
-      <div className="flex overflow-x-auto gap-2 border-b border-nilami-border/60 pb-2.5">
+      <div className="flex overflow-x-auto gap-2 border-b border-nilami-border/60 pb-2.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden -mx-3.5 sm:mx-0 px-3.5 sm:px-0">
         <button
           type="button"
           onClick={() => setActiveTab('fraud')}
@@ -172,7 +172,7 @@ export const AdminPage: React.FC = () => {
         <button
           type="button"
           onClick={() => setActiveTab('audit')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+          className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'audit'
               ? 'bg-nilami-green-dark text-white shadow-sm'
               : 'text-nilami-text/70 hover:bg-nilami-sand/50'
@@ -287,24 +287,24 @@ export const AdminPage: React.FC = () => {
 
           <div className="divide-y divide-nilami-border/40">
             {auditLogs.map((log) => (
-              <div key={log._id} className="p-4 flex items-center justify-between gap-4 text-xs">
-                <div>
-                  <div className="flex items-center gap-2">
+              <div key={log._id} className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-xs">
+                <div className="min-w-0 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="font-bold text-nilami-text">{log.action}</span>
                     <span className="text-nilami-text/40">•</span>
-                    <span className="text-nilami-text/70">
+                    <span className="text-nilami-text/70 truncate max-w-full">
                       {log.targetType}: {log.targetId}
                     </span>
                   </div>
-                  <p className="text-nilami-text/60 mt-0.5">
+                  <p className="text-nilami-text/60">
                     By:{' '}
                     <strong className="text-nilami-text">
                       {log.adminId?.name || 'Admin'}
                     </strong>{' '}
-                    from IP {log.ip}
+                    from IP <span className="font-mono">{log.ip}</span>
                   </p>
                 </div>
-                <span className="text-[11px] font-mono text-nilami-text/50 shrink-0">
+                <span className="text-[11px] font-mono text-nilami-text/50 shrink-0 self-start sm:self-auto">
                   {new Date(log.createdAt).toLocaleString()}
                 </span>
               </div>
