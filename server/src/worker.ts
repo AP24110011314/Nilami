@@ -1,3 +1,5 @@
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { Worker, type Job } from 'bullmq';
 import { logger } from './config/logger.js';
 import { connectDB, disconnectDB } from './config/db.js';
@@ -22,30 +24,31 @@ import { emitAuctionEnding } from './realtime/events.js';
 let isShuttingDown = false;
 const activeWorkers: Worker[] = [];
 
-async function startWorker(): Promise<void> {
-  try {
-    await connectDB();
-    const redis = getRedisClient();
+export async function initBullWorkers(): Promise<void> {
+  if (activeWorkers.length > 0) {
+    return;
+  }
 
-    logger.info('Initializing Nilami BullMQ background workers...');
+  const redis = getRedisClient();
+  logger.info('Initializing Nilami BullMQ background workers...');
 
-    // 1. Run recovery reconciliation once immediately on boot
-    logger.info('Running boot-time recovery reconciliation...');
-    const bootStats = await runReconciliation();
-    logger.info({ bootStats }, 'Boot-time recovery reconciliation complete');
+  // 1. Run recovery reconciliation once immediately on boot
+  logger.info('Running boot-time recovery reconciliation...');
+  const bootStats = await runReconciliation();
+  logger.info({ bootStats }, 'Boot-time recovery reconciliation complete');
 
-    // 2. Setup periodic schedulers
-    await maintenanceQueue.upsertJobScheduler(
-      'reconcile-scheduler',
-      { every: 30000 },
-      { name: 'reconcile', data: {} },
-    );
+  // 2. Setup periodic schedulers
+  await maintenanceQueue.upsertJobScheduler(
+    'reconcile-scheduler',
+    { every: 30000 },
+    { name: 'reconcile', data: {} },
+  );
 
-    await maintenanceQueue.upsertJobScheduler(
-      'outbox-scheduler',
-      { every: 5000 },
-      { name: 'outbox-dispatch', data: {} },
-    );
+  await maintenanceQueue.upsertJobScheduler(
+    'outbox-scheduler',
+    { every: 5000 },
+    { name: 'outbox-dispatch', data: {} },
+  );
 
     // 3. Auction Worker: processes activate, ending-soon, close
     const auctionWorker = new Worker(
@@ -227,6 +230,24 @@ async function startWorker(): Promise<void> {
     }
 
     logger.info('Nilami BullMQ workers started and actively processing queues');
+}
+
+export async function stopBullWorkers(): Promise<void> {
+  if (activeWorkers.length === 0) {
+    return;
+  }
+  for (const worker of activeWorkers) {
+    await worker.close();
+  }
+  activeWorkers.length = 0;
+  await closeAllQueues();
+  logger.info('All BullMQ workers and queues stopped');
+}
+
+async function startStandaloneWorker(): Promise<void> {
+  try {
+    await connectDB();
+    await initBullWorkers();
   } catch (error) {
     logger.fatal({ error }, 'Failed to start BullMQ worker process');
     process.exit(1);
@@ -239,11 +260,7 @@ async function shutdown(signal: string): Promise<void> {
   logger.info({ signal }, `Received ${signal}, shutting down BullMQ workers gracefully`);
 
   try {
-    for (const worker of activeWorkers) {
-      await worker.close();
-    }
-    await closeAllQueues();
-    logger.info('All BullMQ workers and queues stopped');
+    await stopBullWorkers();
     await disconnectRedis();
     await disconnectDB();
     logger.info('Worker connections closed cleanly. Exiting.');
@@ -254,17 +271,23 @@ async function shutdown(signal: string): Promise<void> {
   }
 }
 
-process.on('SIGTERM', () => shutdown('SIGTERM'));
-process.on('SIGINT', () => shutdown('SIGINT'));
+const isDirectEntrypoint =
+  Boolean(process.argv[1]) &&
+  path.resolve(process.argv[1]!) === fileURLToPath(import.meta.url);
 
-process.on('unhandledRejection', (reason) => {
-  logger.fatal({ reason }, 'Worker Unhandled Promise Rejection');
-  process.exit(1);
-});
+if (isDirectEntrypoint) {
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 
-process.on('uncaughtException', (error) => {
-  logger.fatal({ error }, 'Worker Uncaught Exception');
-  process.exit(1);
-});
+  process.on('unhandledRejection', (reason) => {
+    logger.fatal({ reason }, 'Worker Unhandled Promise Rejection');
+    process.exit(1);
+  });
 
-void startWorker();
+  process.on('uncaughtException', (error) => {
+    logger.fatal({ error }, 'Worker Uncaught Exception');
+    process.exit(1);
+  });
+
+  void startStandaloneWorker();
+}

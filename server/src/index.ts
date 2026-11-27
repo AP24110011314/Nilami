@@ -5,6 +5,7 @@ import { logger } from './config/logger.js';
 import { connectDB, disconnectDB } from './config/db.js';
 import { getRedisClient, disconnectRedis } from './config/redis.js';
 import { initSocketServer, closeSocketServer } from './realtime/socket.js';
+import { initBullWorkers, stopBullWorkers } from './worker.js';
 
 let server: http.Server | null = null;
 let isShuttingDown = false;
@@ -14,6 +15,11 @@ async function startServer(): Promise<void> {
     // Connect database and cache
     await connectDB();
     getRedisClient();
+
+    if (env.RUN_WORKER_IN_API) {
+      await initBullWorkers();
+      logger.info('BullMQ workers initialized inside API process (RUN_WORKER_IN_API=true)');
+    }
 
     const app = createApp();
     server = http.createServer(app);
@@ -57,6 +63,9 @@ async function shutdown(signal: string): Promise<void> {
   }
 
   try {
+    if (env.RUN_WORKER_IN_API) {
+      await stopBullWorkers();
+    }
     await disconnectRedis();
     await disconnectDB();
     logger.info('All connections closed cleanly. Exiting.');
