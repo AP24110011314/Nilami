@@ -29,10 +29,10 @@ export const PaymentSettingsPage: React.FC = () => {
           </div>
           <div>
             <h2 className="font-display font-bold text-base text-nilami-text">
-              Saved Cards &amp; Fast Checkout
+              Razorpay INR Checkout &amp; Saved Methods
             </h2>
             <p className="text-xs text-nilami-text-muted mt-0.5">
-              Securely store card details for one-click auction settlements.
+              Pay winning lots securely via UPI, Credit/Debit Cards, NetBanking, or Wallets.
             </p>
           </div>
         </div>
@@ -61,9 +61,9 @@ export const PaymentSettingsPage: React.FC = () => {
             />
             <label htmlFor="consent" className="text-xs text-nilami-text-secondary leading-relaxed cursor-pointer">
               <span className="font-bold block text-nilami-text mb-0.5">
-                Enable 1-Click Auto-Charge for Won Auctions
+                Remember Razorpay Fast-Checkout Preference
               </span>
-              I authorize Nilami to automatically initiate charging my default card when I win an auction lot, subject to RBI 3DS guidelines.
+              I want to prioritize quick UPI / saved card checkout via Razorpay when I win an auction lot, subject to RBI 3DS guidelines.
             </label>
           </div>
 

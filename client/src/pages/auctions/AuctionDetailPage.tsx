@@ -584,7 +584,7 @@ export const AuctionDetailPage: React.FC = () => {
                   <strong className="font-bold">
                     {formatINR(auction.finalPrice || auction.currentPrice)}
                   </strong>{' '}
-                  secured this lot. Complete verified escrow checkout to initiate delivery.
+                  secured this lot. Complete verified Razorpay checkout (UPI, Cards, NetBanking, or Wallets) to initiate delivery.
                 </p>
                 {checkoutError && (
                   <div className="p-3 rounded-xl bg-nilami-danger-subtle border border-nilami-danger-border text-nilami-danger-dark text-xs font-semibold">
@@ -613,7 +613,7 @@ export const AuctionDetailPage: React.FC = () => {
                   <span>
                     {checkingOut
                       ? 'Opening Razorpay Checkout...'
-                      : `Proceed to Pay Now (${formatINR(auction.finalPrice || auction.currentPrice)})`}
+                      : `Pay ${formatINR(auction.finalPrice || auction.currentPrice)} with Razorpay`}
                   </span>
                 </button>
               </div>

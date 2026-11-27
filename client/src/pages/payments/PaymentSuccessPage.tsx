@@ -180,7 +180,9 @@ export const PaymentSuccessPage: React.FC = () => {
               <div className="flex justify-between items-center text-nilami-text-muted">
                 <span>Payment Rail</span>
                 <span className="font-semibold text-nilami-text capitalize">
-                  {activeProvider} INR Direct
+                  {activeProvider === 'razorpay'
+                    ? 'Razorpay (UPI / Card / NetBanking)'
+                    : `${activeProvider} INR Direct`}
                 </span>
               </div>
               {paidAt && (

@@ -113,7 +113,7 @@ export const BidForm: React.FC<BidFormProps> = ({
           Your bid of <strong className="font-bold">{formatINR(auction.currentPrice)}</strong> leads this auction.
         </p>
         <p className="text-[11px] leading-relaxed text-nilami-text-secondary bg-nilami-ivory/80 border border-nilami-border/80 rounded-xl px-3 py-2">
-          Payment unlocks once the timer closes and you win. A <strong>Proceed to Pay Now</strong> button will appear right here and under <strong>Dashboard → My Wins</strong>.
+          Payment unlocks once the timer closes and you win. A <strong>Pay with Razorpay</strong> button will appear right here and under <strong>Dashboard → My Wins</strong>.
         </p>
       </div>
     );

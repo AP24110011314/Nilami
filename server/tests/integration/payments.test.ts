@@ -407,5 +407,106 @@ describe('Phase 6 — Payments Integration Suite (T16–T21)', () => {
     expect(winnerRes.body.amount).toBe(350000);
     expect(winnerRes.body.isWinner).toBe(true);
   });
+
+  it('RAZORPAY-1: verifies Razorpay order checkout callback and processes order.paid webhooks idempotently', async () => {
+    const origKeyId = env.RAZORPAY_KEY_ID;
+    const origKeySecret = env.RAZORPAY_KEY_SECRET;
+    const origWebhookSecret = env.RAZORPAY_WEBHOOK_SECRET;
+    env.RAZORPAY_KEY_ID = 'rzp_test_integration_key';
+    env.RAZORPAY_KEY_SECRET = 'rzp_integration_secret_24';
+    env.RAZORPAY_WEBHOOK_SECRET = 'rzp_webhook_secret_123';
+
+    try {
+      // 1. Callback HMAC verification (POST /api/payments/razorpay/verify/:auctionId)
+      const { auction: auc1, payment: pay1 } = await createWonAuction(450000);
+      const orderId = `order_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
+      const paymentId = `pay_${crypto.randomUUID().replace(/-/g, '').slice(0, 14)}`;
+      const validCallbackSig = crypto
+        .createHmac('sha256', env.RAZORPAY_KEY_SECRET)
+        .update(`${orderId}|${paymentId}`)
+        .digest('hex');
+
+      const badCbRes = await request(app)
+        .post(`/api/payments/razorpay/verify/${auc1._id.toString()}`)
+        .set('Authorization', `Bearer ${buyer1Token}`)
+        .send({
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId,
+          razorpay_signature: 'invalid_sig',
+        });
+      expect(badCbRes.status).toBe(400);
+
+      const goodCbRes = await request(app)
+        .post(`/api/payments/razorpay/verify/${auc1._id.toString()}`)
+        .set('Authorization', `Bearer ${buyer1Token}`)
+        .send({
+          razorpay_order_id: orderId,
+          razorpay_payment_id: paymentId,
+          razorpay_signature: validCallbackSig,
+        });
+      expect(goodCbRes.status).toBe(200);
+      expect(goodCbRes.body.status).toBe('succeeded');
+
+      const paid1 = await Payment.findById(pay1._id);
+      const completedAuc1 = await Auction.findById(auc1._id);
+      expect(paid1?.status).toBe('succeeded');
+      expect(completedAuc1?.status).toBe('completed');
+
+      // 2. Razorpay order.paid webhook routed via /api/payments/webhook (and duplicate replay)
+      const { auction: auc2, payment: pay2 } = await createWonAuction(220000);
+      const webhookPayload = JSON.stringify({
+        event: 'order.paid',
+        payload: {
+          order: {
+            entity: {
+              id: `order_${crypto.randomUUID().slice(0, 12)}`,
+              amount_paid: 220000,
+              currency: 'INR',
+              notes: { paymentId: pay2._id.toString() },
+            },
+          },
+          payment: {
+            entity: {
+              id: `pay_${crypto.randomUUID().slice(0, 12)}`,
+              amount: 220000,
+              currency: 'INR',
+            },
+          },
+        },
+      });
+      const webhookSig = crypto
+        .createHmac('sha256', env.RAZORPAY_WEBHOOK_SECRET)
+        .update(webhookPayload)
+        .digest('hex');
+      const evtHeader = `evt_rzp_${crypto.randomUUID()}`;
+
+      const whRes1 = await request(app)
+        .post('/api/payments/webhook')
+        .set('x-razorpay-signature', webhookSig)
+        .set('x-razorpay-event-id', evtHeader)
+        .set('Content-Type', 'application/json')
+        .send(webhookPayload);
+      expect(whRes1.status).toBe(200);
+      expect(whRes1.body.received).toBe(true);
+
+      const whRes2 = await request(app)
+        .post('/api/payments/razorpay/webhook')
+        .set('x-razorpay-signature', webhookSig)
+        .set('x-razorpay-event-id', evtHeader)
+        .set('Content-Type', 'application/json')
+        .send(webhookPayload);
+      expect(whRes2.status).toBe(200);
+      expect(whRes2.body.duplicate).toBe(true);
+
+      const paid2 = await Payment.findById(pay2._id);
+      const completedAuc2 = await Auction.findById(auc2._id);
+      expect(paid2?.status).toBe('succeeded');
+      expect(completedAuc2?.status).toBe('completed');
+    } finally {
+      env.RAZORPAY_KEY_ID = origKeyId;
+      env.RAZORPAY_KEY_SECRET = origKeySecret;
+      env.RAZORPAY_WEBHOOK_SECRET = origWebhookSecret;
+    }
+  });
 });
 

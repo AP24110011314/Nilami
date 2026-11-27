@@ -519,7 +519,7 @@ export const DashboardPage: React.FC = () => {
                         <span>
                           {payingAuctionId === auction.id
                             ? 'Opening Razorpay...'
-                            : `Pay Now (${formatINR(finalPrice)})`}
+                            : `Pay ${formatINR(finalPrice)} with Razorpay`}
                         </span>
                       </button>
                     )}

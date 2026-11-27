@@ -89,6 +89,10 @@ export class PaymentController {
     req: Request,
     res: Response,
   ): Promise<void> {
+    if (req.headers['x-razorpay-signature']) {
+      return PaymentController.handleRazorpayWebhook(req, res);
+    }
+
     const sig = req.headers['stripe-signature'];
 
     if (!sig || typeof sig !== 'string') {
