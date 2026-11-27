@@ -176,13 +176,23 @@ export const Header: React.FC = () => {
             </div>
           )}
 
+          {/* Mobile Search Toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label="Open search and navigation"
+            className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-nilami-text-secondary hover:bg-nilami-sand/50 transition cursor-pointer"
+          >
+            <Search className="w-5 h-5" />
+          </button>
+
           {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2 rounded-xl text-nilami-text-secondary hover:bg-nilami-sand/50 transition cursor-pointer"
+            className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl text-nilami-text-secondary hover:bg-nilami-sand/50 transition cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -197,15 +207,16 @@ export const Header: React.FC = () => {
             className="fixed inset-0 top-16 z-40 bg-black/40 backdrop-blur-xs md:hidden"
             aria-hidden="true"
           />
-          <div className="relative z-50 md:hidden border-t border-nilami-border bg-nilami-ivory-surface px-4 py-4 space-y-4 shadow-xl animate-in slide-in-from-top-2 duration-200">
+          <div className="relative z-50 md:hidden border-t border-nilami-border bg-nilami-ivory-surface px-4 py-4 space-y-4 shadow-xl max-h-[80dvh] overflow-y-auto">
             <form onSubmit={handleSearchSubmit} className="relative w-full">
               <Search className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
+                aria-label="Search auction catalog"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search catalog..."
-                className="w-full pl-9 pr-4 py-2.5 text-xs rounded-xl bg-nilami-ivory border border-nilami-border text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark"
+                className="w-full pl-9 pr-4 py-2.5 min-h-[44px] text-base rounded-xl bg-nilami-ivory border border-nilami-border text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark"
               />
             </form>
 
@@ -213,14 +224,14 @@ export const Header: React.FC = () => {
             <Link
               to="/"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-xl hover:bg-nilami-sand/50 transition"
+              className="px-3 min-h-[44px] flex items-center rounded-xl hover:bg-nilami-sand/50 transition"
             >
               Home
             </Link>
             <Link
               to="/auctions"
               onClick={() => setMobileMenuOpen(false)}
-              className="px-3 py-2 rounded-xl hover:bg-nilami-sand/50 transition flex items-center justify-between"
+              className="px-3 min-h-[44px] rounded-xl hover:bg-nilami-sand/50 transition flex items-center justify-between"
             >
               <span>Browse Catalog</span>
               <Compass className="w-4 h-4 text-nilami-tan-dark" />
@@ -229,7 +240,7 @@ export const Header: React.FC = () => {
               <Link
                 to="/dashboard"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-xl hover:bg-nilami-sand/50 transition flex items-center justify-between"
+                className="px-3 min-h-[44px] rounded-xl hover:bg-nilami-sand/50 transition flex items-center justify-between"
               >
                 <span>Dashboard</span>
                 <LayoutDashboard className="w-4 h-4 text-nilami-tan-dark" />
@@ -239,7 +250,7 @@ export const Header: React.FC = () => {
               <Link
                 to="/seller/new"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2 rounded-xl bg-nilami-green-dark text-white font-bold text-xs flex items-center justify-between"
+                className="px-3 min-h-[44px] rounded-xl bg-nilami-green-dark text-white font-bold text-xs flex items-center justify-between"
               >
                 <span>List New Item</span>
                 <PlusCircle className="w-4 h-4" />
@@ -249,7 +260,7 @@ export const Header: React.FC = () => {
               <Link
                 to="/admin"
                 onClick={() => setMobileMenuOpen(false)}
-                className="px-3 py-2.5 rounded-xl text-nilami-danger-dark font-bold text-xs flex items-center justify-between"
+                className="px-3 min-h-[44px] rounded-xl text-nilami-danger-dark font-bold text-xs flex items-center justify-between"
               >
                 <span>Admin Portal</span>
                 <ShieldAlert className="w-4 h-4" />
@@ -259,7 +270,7 @@ export const Header: React.FC = () => {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full px-3 py-2.5 rounded-xl text-nilami-danger-dark hover:bg-nilami-danger-subtle/50 font-semibold text-xs flex items-center justify-between transition cursor-pointer"
+                className="w-full px-3 min-h-[44px] rounded-xl text-nilami-danger-dark hover:bg-nilami-danger-subtle/50 font-semibold text-xs flex items-center justify-between transition cursor-pointer"
               >
                 <span>Sign Out ({user.name})</span>
                 <LogOut className="w-4 h-4" />
@@ -269,14 +280,14 @@ export const Header: React.FC = () => {
                 <Link
                   to="/login"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 rounded-xl bg-nilami-sand/70 text-nilami-text text-xs font-bold text-center border border-nilami-border"
+                  className="min-h-[44px] flex items-center justify-center rounded-xl bg-nilami-sand/70 text-nilami-text text-xs font-bold border border-nilami-border"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="py-2.5 rounded-xl bg-nilami-green-dark text-white text-xs font-bold text-center"
+                  className="min-h-[44px] flex items-center justify-center rounded-xl bg-nilami-green-dark text-white text-xs font-bold"
                 >
                   Create Account
                 </Link>

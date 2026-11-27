@@ -89,7 +89,7 @@ export const AuctionPriceChart: React.FC<AuctionPriceChartProps> = ({ auctionId 
 
       <div className="h-48 w-full">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
+          <AreaChart data={chartData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="nilamiPriceGradient" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="5%" stopColor="var(--nilami-green-dark)" stopOpacity={0.35} />
@@ -98,8 +98,11 @@ export const AuctionPriceChart: React.FC<AuctionPriceChartProps> = ({ auctionId 
             </defs>
             <XAxis dataKey="step" tick={{ fontSize: 10, fill: 'var(--nilami-text-muted)' }} />
             <YAxis
+              width={52}
               tick={{ fontSize: 10, fill: 'var(--nilami-text-muted)' }}
-              tickFormatter={(val: number) => `₹${val.toLocaleString('en-IN')}`}
+              tickFormatter={(val: number) =>
+                val >= 100000 ? `₹${(val / 100000).toFixed(1)}L` : val >= 1000 ? `₹${Math.round(val / 1000)}k` : `₹${val}`
+              }
             />
             <Tooltip
               formatter={(val: number | string | readonly (string | number)[] | undefined) => [

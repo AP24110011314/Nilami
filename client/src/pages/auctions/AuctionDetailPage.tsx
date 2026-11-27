@@ -1,9 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient, ApiError } from '../../api/client.js';
 import { formatINR } from '../../lib/money.js';
 import { getCategoryFallbackImage, resolveImageUrl } from '../../lib/media.js';
+import { getSocket } from '../../lib/socket.js';
 import { useAuthStore } from '../../store/auth.js';
 import { useAuctionSocket } from '../../hooks/useAuctionSocket.js';
 import { useCountdown } from '../../hooks/useCountdown.js';
@@ -29,6 +30,7 @@ import {
   AlertCircle,
   ZoomIn,
   X,
+  ChevronLeft,
   ChevronRight,
 } from 'lucide-react';
 
@@ -36,15 +38,32 @@ export const AuctionDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { user } = useAuthStore();
   const [selectedImage, setSelectedImage] = useState<string>('');
+  const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
   const [detailImgError, setDetailImgError] = useState<boolean>(false);
   const [zoomModalOpen, setZoomModalOpen] = useState(false);
+  const [mobileBidSheetOpen, setMobileBidSheetOpen] = useState(false);
+  const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [priceFlash, setPriceFlash] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setSelectedImage('');
+    setActiveSlideIndex(0);
     setDetailImgError(false);
+    setMobileBidSheetOpen(false);
   }, [id]);
+
+  useEffect(() => {
+    const onOnline = () => setIsOnline(true);
+    const onOffline = () => setIsOnline(false);
+    window.addEventListener('online', onOnline);
+    window.addEventListener('offline', onOffline);
+    return () => {
+      window.removeEventListener('online', onOnline);
+      window.removeEventListener('offline', onOffline);
+    };
+  }, []);
 
   // Realtime Socket.IO synchronization
   const { isConnected, viewerCount, extensionFlash, endingSoonAlert } = useAuctionSocket(id);
@@ -112,9 +131,25 @@ export const AuctionDetailPage: React.FC = () => {
   const canEdit =
     isOwner && auction.bidCount === 0 && (auction.status === 'scheduled' || auction.status === 'active');
 
+  const galleryImages =
+    auction.images.length > 0
+      ? auction.images.map((img) => resolveImageUrl(img.url) || getCategoryFallbackImage(auction.category))
+      : [getCategoryFallbackImage(auction.category)];
+
   const activeImage =
-    resolveImageUrl(selectedImage || auction.images[0]?.url) ||
-    getCategoryFallbackImage(auction.category);
+    selectedImage || galleryImages[activeSlideIndex] || galleryImages[0]!;
+
+  const scrollToSlide = (index: number) => {
+    const clamped = Math.max(0, Math.min(galleryImages.length - 1, index));
+    setActiveSlideIndex(clamped);
+    setSelectedImage(galleryImages[clamped]!);
+    if (galleryRef.current) {
+      galleryRef.current.scrollTo({
+        left: clamped * galleryRef.current.clientWidth,
+        behavior: 'smooth',
+      });
+    }
+  };
 
   const getUrgencyBadge = () => {
     if (auction.status === 'cancelled') {
@@ -171,6 +206,30 @@ export const AuctionDetailPage: React.FC = () => {
 
   return (
     <div className="space-y-8 pb-24 lg:pb-16">
+      {/* Offline / Reconnecting Banner */}
+      {(!isOnline || !isConnected) && (
+        <div
+          role="status"
+          className="bg-nilami-danger-surface border border-nilami-danger-border text-nilami-danger-dark px-4 py-3 rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs font-semibold shadow-sm"
+        >
+          <div className="flex items-center gap-2">
+            <WifiOff className="w-4 h-4 shrink-0" />
+            <span>
+              {!isOnline
+                ? 'You are offline. Live bidding and price updates will resume automatically when reconnected.'
+                : 'Live real-time stream disconnected. Attempting to reconnect...'}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => getSocket().connect()}
+            className="min-h-[36px] px-3 py-1.5 rounded-xl bg-nilami-danger-dark text-white text-xs font-bold cursor-pointer"
+          >
+            Retry Connection
+          </button>
+        </div>
+      )}
+
       {/* Anti-snipe Extension Banner */}
       {extensionFlash && (
         <div
@@ -243,7 +302,7 @@ export const AuctionDetailPage: React.FC = () => {
         {/* Left Column: Gallery, Specs & Analytics (7 Cols) */}
         <div className="lg:col-span-7 space-y-6">
           <div className="space-y-4">
-            {/* Main Image with Zoom Trigger */}
+            {/* Main Swipeable Image Gallery with Zoom Trigger */}
             <div className="group relative aspect-4/3 bg-nilami-sand/30 rounded-3xl overflow-hidden border border-nilami-border shadow-sm">
               {detailImgError ? (
                 <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-nilami-sand/40 to-nilami-ivory-surface text-nilami-text-muted p-8 select-none">
@@ -256,28 +315,92 @@ export const AuctionDetailPage: React.FC = () => {
                   </span>
                 </div>
               ) : (
-                <img
-                  src={activeImage}
-                  alt={auction.title}
-                  onError={() => {
-                    const fallback = getCategoryFallbackImage(auction.category);
-                    if (activeImage !== fallback) {
-                      setSelectedImage(fallback);
-                    } else {
-                      setDetailImgError(true);
+                <div
+                  ref={galleryRef}
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    if (el.clientWidth > 0) {
+                      const idx = Math.round(el.scrollLeft / el.clientWidth);
+                      if (idx !== activeSlideIndex && idx >= 0 && idx < galleryImages.length) {
+                        setActiveSlideIndex(idx);
+                        setSelectedImage(galleryImages[idx]!);
+                      }
                     }
                   }}
-                  className="w-full h-full object-cover transition-transform duration-300"
-                />
+                  className="flex w-full h-full overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden scroll-smooth"
+                >
+                  {galleryImages.map((imgUrl, idx) => (
+                    <div key={idx} className="w-full h-full shrink-0 snap-center">
+                      <img
+                        src={imgUrl}
+                        alt={`${auction.title} - view ${idx + 1}`}
+                        width={800}
+                        height={600}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        onError={() => {
+                          const fallback = getCategoryFallbackImage(auction.category);
+                          if (imgUrl !== fallback) {
+                            setSelectedImage(fallback);
+                          } else if (idx === activeSlideIndex) {
+                            setDetailImgError(true);
+                          }
+                        }}
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ))}
+                </div>
               )}
 
               <div className="absolute top-4 left-4 z-10">{getUrgencyBadge()}</div>
+
+              {/* Prev / Next arrows for multi-image lots */}
+              {galleryImages.length > 1 && (
+                <>
+                  <button
+                    type="button"
+                    aria-label="Previous image"
+                    onClick={() => scrollToSlide(activeSlideIndex - 1)}
+                    disabled={activeSlideIndex === 0}
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md transition disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next image"
+                    onClick={() => scrollToSlide(activeSlideIndex + 1)}
+                    disabled={activeSlideIndex === galleryImages.length - 1}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full bg-black/50 hover:bg-black/75 text-white backdrop-blur-md transition disabled:opacity-30 cursor-pointer"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </>
+              )}
+
+              {/* Slide indicator dots */}
+              {galleryImages.length > 1 && (
+                <div className="absolute bottom-4 left-4 z-10 flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-black/50 backdrop-blur-md">
+                  {galleryImages.map((_, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      aria-label={`View image ${idx + 1}`}
+                      onClick={() => scrollToSlide(idx)}
+                      className={`h-2 rounded-full transition-all cursor-pointer ${
+                        idx === activeSlideIndex ? 'w-5 bg-white' : 'w-2 bg-white/50'
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
 
               {/* Click to Zoom Pill */}
               <button
                 type="button"
                 onClick={() => setZoomModalOpen(true)}
-                className="absolute bottom-4 right-4 z-10 flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white text-xs font-semibold backdrop-blur-md transition cursor-pointer"
+                className="absolute bottom-4 right-4 z-10 min-h-[44px] flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-black/60 hover:bg-black/80 text-white text-xs font-semibold backdrop-blur-md transition cursor-pointer"
               >
                 <ZoomIn className="w-3.5 h-3.5" />
                 <span>Zoom</span>
@@ -285,34 +408,35 @@ export const AuctionDetailPage: React.FC = () => {
             </div>
 
             {/* Thumbnail Strip */}
-            {auction.images.length > 1 && (
-              <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-none">
-                {auction.images.map((img, i) => {
-                  const resolvedThumb = resolveImageUrl(img.url);
-                  return (
-                    <button
-                      key={i}
-                      type="button"
-                      onClick={() => setSelectedImage(resolvedThumb)}
-                      className={`w-20 h-20 rounded-2xl overflow-hidden border-2 transition flex-shrink-0 cursor-pointer ${
-                        activeImage === resolvedThumb
-                          ? 'border-nilami-green-dark shadow-md scale-105'
-                          : 'border-nilami-border opacity-70 hover:opacity-100'
-                      }`}
-                    >
-                      <img
-                        src={resolvedThumb}
-                        alt={`Thumbnail ${i + 1}`}
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = getCategoryFallbackImage(
-                            auction.category,
-                          );
-                        }}
-                        className="w-full h-full object-cover"
-                      />
-                    </button>
-                  );
-                })}
+            {galleryImages.length > 1 && (
+              <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {galleryImages.map((resolvedThumb, i) => (
+                  <button
+                    key={i}
+                    type="button"
+                    onClick={() => scrollToSlide(i)}
+                    className={`w-20 h-20 rounded-2xl overflow-hidden border-2 transition flex-shrink-0 cursor-pointer ${
+                      activeSlideIndex === i
+                        ? 'border-nilami-green-dark shadow-md scale-105'
+                        : 'border-nilami-border opacity-75 hover:opacity-100'
+                    }`}
+                  >
+                    <img
+                      src={resolvedThumb}
+                      alt={`Thumbnail ${i + 1}`}
+                      width={80}
+                      height={80}
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).src = getCategoryFallbackImage(
+                          auction.category,
+                        );
+                      }}
+                      className="w-full h-full object-cover"
+                    />
+                  </button>
+                ))}
               </div>
             )}
           </div>
@@ -617,7 +741,7 @@ export const AuctionDetailPage: React.FC = () => {
 
       {/* Mobile Sticky Bottom Bid Bar */}
       {auction.status === 'active' && !countdown.isEnded && (
-        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-nilami-ivory/95 backdrop-blur-md border-t border-nilami-border-strong px-4 py-3 shadow-lg">
+        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-nilami-ivory/95 backdrop-blur-md border-t border-nilami-border-strong px-4 py-3 shadow-lg safe-area-bottom">
           <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div className="min-w-0">
               <span className="block text-[10px] uppercase font-bold tracking-wider text-nilami-text-muted">
@@ -629,14 +753,71 @@ export const AuctionDetailPage: React.FC = () => {
             </div>
             <button
               type="button"
-              onClick={() => {
-                document.getElementById('bid-panel')?.scrollIntoView({ behavior: 'smooth' });
-              }}
-              className="shrink-0 px-4 py-2.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5"
+              onClick={() => setMobileBidSheetOpen(true)}
+              className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5"
             >
               <Gavel className="w-3.5 h-3.5 text-nilami-sand" />
               <span>Bid {formatINR(auction.minNextBid)}</span>
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* Mobile Slide-Up Bid Bottom Sheet */}
+      {mobileBidSheetOpen && auction.status === 'active' && !countdown.isEnded && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden flex items-end justify-center bg-black/50 backdrop-blur-xs"
+          onClick={() => setMobileBidSheetOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="Place bid"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-h-[90dvh] overflow-y-auto bg-nilami-sand-surface rounded-t-3xl border-t border-nilami-border-strong p-5 pb-7 shadow-2xl space-y-4 safe-area-bottom"
+          >
+            <div className="w-10 h-1 rounded-full bg-nilami-border-strong mx-auto" />
+            <div className="flex items-center justify-between gap-3 border-b border-nilami-border/60 pb-3">
+              <div className="min-w-0">
+                <h2 className="font-display font-bold text-base text-nilami-text truncate">
+                  {auction.title}
+                </h2>
+                <p className="text-xs text-nilami-text-muted font-mono">
+                  Current: {formatINR(auction.currentPrice)} • {countdown.formatted} left
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-label="Close bid sheet"
+                onClick={() => setMobileBidSheetOpen(false)}
+                className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-nilami-sand/60 text-nilami-text cursor-pointer shrink-0"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {user ? (
+              <BidForm
+                auction={auction}
+                inputId="mobile-bid-amount-input"
+                onBidSuccess={() => setMobileBidSheetOpen(false)}
+              />
+            ) : (
+              <div className="space-y-3 py-2">
+                <Link
+                  to="/login"
+                  className="flex items-center justify-center w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-sm shadow-md transition"
+                >
+                  Sign In to Place a Bid
+                </Link>
+                <p className="text-center text-xs text-nilami-text-muted">
+                  New to Nilami?{' '}
+                  <Link to="/register" className="text-nilami-green-dark font-bold hover:underline">
+                    Create free account
+                  </Link>
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}

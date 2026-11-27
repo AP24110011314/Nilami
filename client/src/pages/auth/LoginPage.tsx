@@ -67,10 +67,11 @@ export const LoginPage: React.FC = () => {
             <input
               type="email"
               required
+              autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="user@example.com"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
         </div>
@@ -92,10 +93,11 @@ export const LoginPage: React.FC = () => {
             <input
               type="password"
               required
+              autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full pl-10 pr-4 py-2.5 rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+              className="w-full pl-10 pr-4 py-2.5 min-h-[44px] rounded-xl bg-nilami-ivory-surface border border-nilami-border text-base sm:text-sm text-nilami-text focus:outline-none focus:border-nilami-green-dark"
             />
           </div>
         </div>
@@ -103,7 +105,7 @@ export const LoginPage: React.FC = () => {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-xs shadow-md transition disabled:opacity-50 cursor-pointer"
+          className="w-full mt-4 flex items-center justify-center gap-2 py-3 px-4 min-h-[44px] rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-xs shadow-md transition disabled:opacity-50 cursor-pointer"
         >
           <span>{loading ? 'Signing in...' : 'Sign In'}</span>
           <ArrowRight className="w-4 h-4 text-nilami-sand" />

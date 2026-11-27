@@ -7,9 +7,14 @@ import { Gavel, AlertCircle, CheckCircle2, AlertTriangle, ArrowRight, Loader2, S
 interface BidFormProps {
   auction: AuctionItem;
   onBidSuccess?: (updatedAuction: AuctionItem) => void;
+  inputId?: string;
 }
 
-export const BidForm: React.FC<BidFormProps> = ({ auction, onBidSuccess }) => {
+export const BidForm: React.FC<BidFormProps> = ({
+  auction,
+  onBidSuccess,
+  inputId = 'bid-amount-input',
+}) => {
   const { user } = useAuthStore();
 
   const minNextRupees = paiseToRupees(auction.minNextBid);
@@ -145,7 +150,7 @@ export const BidForm: React.FC<BidFormProps> = ({ auction, onBidSuccess }) => {
 
       <form onSubmit={handleFormSubmit} className="space-y-3">
         <div>
-          <label htmlFor="bid-amount-input" className="block text-xs font-bold text-nilami-text mb-1">
+          <label htmlFor={inputId} className="block text-xs font-bold text-nilami-text mb-1">
             Your Bid (₹ INR)
           </label>
           <div className="relative">
@@ -153,14 +158,16 @@ export const BidForm: React.FC<BidFormProps> = ({ auction, onBidSuccess }) => {
               ₹
             </span>
             <input
-              id="bid-amount-input"
+              id={inputId}
               type="number"
+              inputMode="numeric"
+              pattern="[0-9]*"
               min={minNextRupees}
               step={minIncrementRupees}
               value={amountRupees}
               onChange={(e) => setAmountRupees(e.target.value)}
               disabled={submitting}
-              className="w-full pl-8 pr-4 py-3 rounded-2xl bg-nilami-ivory-surface border-2 border-nilami-border focus:border-nilami-green-dark text-lg font-mono font-black text-nilami-text focus:outline-none"
+              className="w-full pl-8 pr-4 py-3 min-h-[48px] rounded-2xl bg-nilami-ivory-surface border-2 border-nilami-border focus:border-nilami-green-dark text-lg font-mono font-black text-nilami-text focus:outline-none"
             />
           </div>
         </div>
@@ -173,7 +180,7 @@ export const BidForm: React.FC<BidFormProps> = ({ auction, onBidSuccess }) => {
               type="button"
               onClick={() => handleQuickAdd(multiplier)}
               disabled={submitting}
-              className="flex-1 py-1.5 rounded-xl bg-nilami-sand/60 hover:bg-nilami-sand border border-nilami-border text-xs font-semibold text-nilami-text transition cursor-pointer"
+              className="flex-1 min-h-[44px] py-2 rounded-xl bg-nilami-sand/60 hover:bg-nilami-sand active:scale-[0.98] border border-nilami-border text-xs font-semibold text-nilami-text transition cursor-pointer"
             >
               +{formatINR(auction.minIncrement * multiplier)}
             </button>
@@ -197,7 +204,7 @@ export const BidForm: React.FC<BidFormProps> = ({ auction, onBidSuccess }) => {
         <button
           type="submit"
           disabled={submitting}
-          className="w-full py-3.5 px-4 rounded-2xl bg-nilami-green-dark hover:bg-nilami-green-pressed active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
+          className="w-full min-h-[48px] py-3.5 px-4 rounded-2xl bg-nilami-green-dark hover:bg-nilami-green-pressed active:scale-[0.99] text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition-all disabled:opacity-60 cursor-pointer"
         >
           {submitting ? (
             <>

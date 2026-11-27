@@ -64,7 +64,7 @@ export const BrowsePage: React.FC = () => {
   const maxPriceParam = searchParams.get('maxPrice') || '';
   const page = Math.max(1, parseInt(searchParams.get('page') || '1', 10) || 1);
 
-  // Local form inputs
+  // Local form & mobile sheet draft inputs
   const [searchInput, setSearchInput] = useState(q);
   const [minPriceRupees, setMinPriceRupees] = useState(
     minPriceParam ? String(paiseToRupees(parseInt(minPriceParam, 10))) : '',
@@ -72,10 +72,21 @@ export const BrowsePage: React.FC = () => {
   const [maxPriceRupees, setMaxPriceRupees] = useState(
     maxPriceParam ? String(paiseToRupees(parseInt(maxPriceParam, 10))) : '',
   );
+  const [draftCategory, setDraftCategory] = useState(category);
+  const [draftStatus, setDraftStatus] = useState(status);
 
   useEffect(() => {
     setSearchInput(q);
   }, [q]);
+
+  useEffect(() => {
+    if (mobileFilterOpen) {
+      setDraftCategory(category);
+      setDraftStatus(status);
+      setMinPriceRupees(minPriceParam ? String(paiseToRupees(parseInt(minPriceParam, 10))) : '');
+      setMaxPriceRupees(maxPriceParam ? String(paiseToRupees(parseInt(maxPriceParam, 10))) : '');
+    }
+  }, [mobileFilterOpen, category, status, minPriceParam, maxPriceParam]);
 
   const fetchAuctions = async () => {
     setLoading(true);
@@ -143,10 +154,44 @@ export const BrowsePage: React.FC = () => {
     setMobileFilterOpen(false);
   };
 
+  const handleApplyMobileSheet = () => {
+    const newParams = new URLSearchParams(searchParams);
+    if (draftCategory) newParams.set('category', draftCategory);
+    else newParams.delete('category');
+    if (draftStatus) newParams.set('status', draftStatus);
+    else newParams.delete('status');
+
+    if (minPriceRupees.trim()) {
+      try {
+        newParams.set('minPrice', String(rupeesToPaise(minPriceRupees)));
+      } catch {
+        newParams.delete('minPrice');
+      }
+    } else {
+      newParams.delete('minPrice');
+    }
+
+    if (maxPriceRupees.trim()) {
+      try {
+        newParams.set('maxPrice', String(rupeesToPaise(maxPriceRupees)));
+      } catch {
+        newParams.delete('maxPrice');
+      }
+    } else {
+      newParams.delete('maxPrice');
+    }
+
+    newParams.set('page', '1');
+    setSearchParams(newParams);
+    setMobileFilterOpen(false);
+  };
+
   const handleClearFilters = () => {
     setSearchInput('');
     setMinPriceRupees('');
     setMaxPriceRupees('');
+    setDraftCategory('');
+    setDraftStatus('');
     setSearchParams(new URLSearchParams());
     setMobileFilterOpen(false);
   };
@@ -335,23 +380,27 @@ export const BrowsePage: React.FC = () => {
 
       {/* Main Layout: Sidebar Filters + Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-        {/* Mobile Backdrop */}
+        {/* Mobile Slide-Up Bottom Sheet Backdrop */}
         {mobileFilterOpen && (
           <div
             onClick={() => setMobileFilterOpen(false)}
-            className="fixed inset-0 z-40 bg-black/40 backdrop-blur-xs lg:hidden"
+            className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs lg:hidden"
             aria-hidden="true"
           />
         )}
 
-        {/* Sidebar Filter (Slide-over Drawer on Mobile, Sticky Column on Desktop) */}
+        {/* Sidebar Filter (Slide-up Bottom Sheet on Mobile, Sticky Column on Desktop) */}
         <aside
+          role={mobileFilterOpen ? 'dialog' : undefined}
+          aria-modal={mobileFilterOpen ? 'true' : undefined}
+          aria-label="Filter catalog"
           className={`${
             mobileFilterOpen
-              ? 'fixed inset-y-0 left-0 z-50 w-80 max-w-[85vw] overflow-y-auto block shadow-2xl rounded-r-3xl rounded-l-none'
+              ? 'fixed inset-x-0 bottom-0 z-50 w-full max-h-[85dvh] overflow-y-auto block shadow-2xl rounded-t-3xl safe-area-bottom'
               : 'hidden lg:block rounded-3xl shadow-sm'
-          } bg-nilami-sand-surface p-6 border border-nilami-border space-y-6`}
+          } bg-nilami-sand-surface p-5 sm:p-6 border border-nilami-border space-y-6`}
         >
+          <div className="w-10 h-1 rounded-full bg-nilami-border-strong mx-auto lg:hidden" />
           <div className="flex items-center justify-between border-b border-nilami-border/60 pb-3">
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-nilami-green-dark" />
@@ -364,7 +413,7 @@ export const BrowsePage: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleClearFilters}
-                  className="text-[11px] text-nilami-danger-dark hover:underline font-semibold cursor-pointer"
+                  className="text-[11px] text-nilami-danger-dark hover:underline font-semibold cursor-pointer min-h-[44px] px-2 lg:min-h-0"
                 >
                   Reset
                 </button>
@@ -373,7 +422,7 @@ export const BrowsePage: React.FC = () => {
                 type="button"
                 onClick={() => setMobileFilterOpen(false)}
                 aria-label="Close filters"
-                className="lg:hidden p-1.5 rounded-lg bg-nilami-sand/60 text-nilami-text cursor-pointer"
+                className="lg:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-nilami-sand/60 text-nilami-text cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -387,16 +436,19 @@ export const BrowsePage: React.FC = () => {
             </h3>
             <div className="space-y-1">
               {CATEGORIES.map((cat) => {
-                const isSelected = category === cat.id;
+                const isSelected = mobileFilterOpen ? draftCategory === cat.id : category === cat.id;
                 return (
                   <button
                     key={cat.id}
                     type="button"
                     onClick={() => {
-                      updateParam('category', cat.id);
-                      setMobileFilterOpen(false);
+                      if (mobileFilterOpen) {
+                        setDraftCategory(cat.id);
+                      } else {
+                        updateParam('category', cat.id);
+                      }
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2.5 lg:py-2 min-h-[44px] lg:min-h-0 rounded-xl text-xs font-semibold transition cursor-pointer ${
                       isSelected
                         ? 'bg-nilami-green-dark text-white font-bold shadow-sm'
                         : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
@@ -417,16 +469,19 @@ export const BrowsePage: React.FC = () => {
             </h3>
             <div className="space-y-1">
               {STATUS_OPTIONS.map((st) => {
-                const isSelected = status === st.id;
+                const isSelected = mobileFilterOpen ? draftStatus === st.id : status === st.id;
                 return (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => {
-                      updateParam('status', st.id);
-                      setMobileFilterOpen(false);
+                      if (mobileFilterOpen) {
+                        setDraftStatus(st.id);
+                      } else {
+                        updateParam('status', st.id);
+                      }
                     }}
-                    className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
+                    className={`w-full flex items-center justify-between px-3 py-2.5 lg:py-2 min-h-[44px] lg:min-h-0 rounded-xl text-xs font-semibold transition cursor-pointer ${
                       isSelected
                         ? 'bg-nilami-green-dark text-white font-bold shadow-sm'
                         : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
@@ -447,40 +502,62 @@ export const BrowsePage: React.FC = () => {
             </h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="min-price-input" className="text-[10px] text-nilami-text-muted block mb-1">
+                <label htmlFor="min-price-input" className="text-[11px] text-nilami-text-muted block mb-1">
                   Min ₹
                 </label>
                 <input
                   id="min-price-input"
                   type="number"
+                  inputMode="numeric"
                   placeholder="0"
                   value={minPriceRupees}
                   onChange={(e) => setMinPriceRupees(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-nilami-ivory-surface border border-nilami-border text-xs text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+                  className="w-full px-3 py-2 min-h-[44px] lg:min-h-0 rounded-lg bg-nilami-ivory-surface border border-nilami-border text-base sm:text-xs text-nilami-text focus:outline-none focus:border-nilami-green-dark"
                 />
               </div>
               <div>
-                <label htmlFor="max-price-input" className="text-[10px] text-nilami-text-muted block mb-1">
+                <label htmlFor="max-price-input" className="text-[11px] text-nilami-text-muted block mb-1">
                   Max ₹
                 </label>
                 <input
                   id="max-price-input"
                   type="number"
+                  inputMode="numeric"
                   placeholder="500000"
                   value={maxPriceRupees}
                   onChange={(e) => setMaxPriceRupees(e.target.value)}
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-nilami-ivory-surface border border-nilami-border text-xs text-nilami-text focus:outline-none focus:border-nilami-green-dark"
+                  className="w-full px-3 py-2 min-h-[44px] lg:min-h-0 rounded-lg bg-nilami-ivory-surface border border-nilami-border text-base sm:text-xs text-nilami-text focus:outline-none focus:border-nilami-green-dark"
                 />
               </div>
             </div>
             <button
               type="button"
               onClick={handlePriceApply}
-              className="w-full py-2 bg-nilami-tan hover:bg-nilami-sand text-nilami-text border border-nilami-border-strong rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
+              className="hidden lg:block w-full py-2 bg-nilami-tan hover:bg-nilami-sand text-nilami-text border border-nilami-border-strong rounded-xl text-xs font-bold transition shadow-sm cursor-pointer"
             >
               Apply Price Filter
             </button>
           </div>
+
+          {/* Sticky Mobile Apply / Clear Bar */}
+          {mobileFilterOpen && (
+            <div className="sticky bottom-0 -mx-5 px-5 py-3 bg-nilami-sand-surface/95 backdrop-blur-md border-t border-nilami-border flex gap-2.5 lg:hidden">
+              <button
+                type="button"
+                onClick={handleClearFilters}
+                className="flex-1 min-h-[44px] rounded-xl bg-nilami-ivory-surface border border-nilami-border text-xs font-bold text-nilami-text cursor-pointer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                onClick={handleApplyMobileSheet}
+                className="flex-[2] min-h-[44px] rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white text-xs font-bold shadow-md cursor-pointer"
+              >
+                Apply Filters
+              </button>
+            </div>
+          )}
         </aside>
 
         {/* Catalog Grid (3 cols on desktop) */}

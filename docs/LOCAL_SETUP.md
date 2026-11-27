@@ -107,7 +107,10 @@ Server scripts: `dev: tsx watch src/index.ts`, `dev:worker: tsx watch src/worker
 Terminal 1: `npm run infra:up && npm run dev` · Terminal 2: `npm run stripe:listen` (copy `whsec_…` into `server/.env`, restart API).
 
 ## 7. Seed data
-`npm run seed` creates: admin, 3 sellers, 8 buyers (all verified, password `Password123!`), 20 auctions in mixed states (some ending in 2–10 min for demos). Never run in production (guard on `NODE_ENV`).
+`npm run seed -- --reset` creates: 1 admin (`admin@nilami.local`), 8 verified sellers (`seller1@nilami.local`–`seller8@nilami.local`), 40 verified buyers (`buyer1@nilami.local`–`buyer40@nilami.local`, password `Password123!`), and 85 auctions across 11 categories with 458+ bids, payments, reviews, watchlist entries, notifications, and admin fraud queue flags (`buyers[37..39]`). Never run in production (guard on `NODE_ENV`). Verify all database invariants with `npm run seed:verify`.
+
+### Real-device mobile LAN testing (optional)
+Run `npx vite --host` inside `client/` (port 5173), set `VITE_API_URL=http://<LAN_IP>:4000/api` and `VITE_SOCKET_URL=http://<LAN_IP>:4000`, and allow `http://<LAN_IP>:5173` in `CLIENT_URL` on the API. Never bind port 5000 or 7000.
 
 ## 8. Troubleshooting
 | Symptom | Fix |

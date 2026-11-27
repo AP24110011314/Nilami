@@ -80,5 +80,7 @@ Run the concurrency suite 20× in CI loop to catch flakiness (`for i in {1..20};
 6. Winner pays with `4242…` → `payment-success` appears live; replay webhook with `stripe events resend` → nothing changes.
 7. Show admin fraud queue and seller analytics.
 
-## 7. Quality gates
-Coverage targets: bids/jobs/payments modules ≥ 85% lines; overall ≥ 70%. CI runs `npm run check` on every push (GitHub Actions with Mongo/Redis service via `apt`/setup actions — still no Docker locally).
+## 7. Quality gates & Mobile Device Testing
+- **Coverage & CI**: `npm run check` (`typecheck`, `lint`, server + client Vitest suites) runs before every commit; concurrency suite verified 20× in a loop (`for i in {1..20}; do npx vitest run tests/concurrency/bidding.test.ts; done`).
+- **Responsive Breakpoints & Mobile Device Emulation**: Playwright verifies `360`, `390`, `430`, `768`, `1024`, and `1280`px viewports plus device emulation (`360x640`, `iPhone 14`, `Pixel 7`, `iPad Mini`) confirming zero horizontal overflow (`scrollWidth <= innerWidth`), zero console errors, swipeable galleries, slide-up filter/bid bottom sheets, and checkout success polling (`docs/screenshots/`).
+- **Accessibility & Performance**: Mobile Lighthouse audits on Home, Browse, and Auction pages (Accessibility ≥ 90).

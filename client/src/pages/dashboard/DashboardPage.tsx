@@ -643,8 +643,11 @@ export const DashboardPage: React.FC = () => {
                   >
                     <XAxis dataKey="date" tick={{ fontSize: 10, fill: 'var(--nilami-text-muted)' }} />
                     <YAxis
+                      width={52}
                       tick={{ fontSize: 10, fill: 'var(--nilami-text-muted)' }}
-                      tickFormatter={(val: number) => `₹${val.toLocaleString('en-IN')}`}
+                      tickFormatter={(val: number) =>
+                        val >= 100000 ? `₹${(val / 100000).toFixed(1)}L` : val >= 1000 ? `₹${Math.round(val / 1000)}k` : `₹${val}`
+                      }
                     />
                     <Tooltip
                       formatter={(val: number | string | readonly (string | number)[] | undefined) => [

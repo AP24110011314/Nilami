@@ -1,6 +1,6 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react';
 import { useSearchParams, Link } from 'react-router';
-import { apiClient } from '../../api/client.js';
+import { apiClient, ApiError } from '../../api/client.js';
 import { PAYMENT_PROVIDER } from '../../lib/env.js';
 import { formatINR } from '../../lib/money.js';
 import { useAuthStore } from '../../store/auth.js';
@@ -36,8 +36,11 @@ export const PaymentSuccessPage: React.FC = () => {
       setAmount(res.amount);
       if (res.provider) setActiveProvider(res.provider);
       if (res.paidAt) setPaidAt(res.paidAt);
-    } catch {
-      // Keep polling
+    } catch (err) {
+      if (err instanceof ApiError && (err.status === 403 || err.status === 404)) {
+        setError(err.message);
+        setPaymentStatus('forbidden');
+      }
     } finally {
       setLoading(false);
     }
@@ -72,7 +75,7 @@ export const PaymentSuccessPage: React.FC = () => {
     void checkStatus();
 
     const interval = setInterval(() => {
-      if (paymentStatus !== 'succeeded') {
+      if (paymentStatus !== 'succeeded' && paymentStatus !== 'forbidden') {
         void checkStatus();
       }
     }, 1500);

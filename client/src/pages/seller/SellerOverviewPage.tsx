@@ -113,9 +113,16 @@ export const SellerOverviewPage: React.FC = () => {
             ) : (
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={stats.dailyRevenue}>
-                    <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                    <YAxis tickFormatter={(val: number) => `₹${Math.round(val / 100)}`} tick={{ fontSize: 11 }} />
+                  <BarChart data={stats.dailyRevenue} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                    <YAxis
+                      width={52}
+                      tickFormatter={(val: number) => {
+                        const r = Math.round(val / 100);
+                        return r >= 100000 ? `₹${(r / 100000).toFixed(1)}L` : r >= 1000 ? `₹${Math.round(r / 1000)}k` : `₹${r}`;
+                      }}
+                      tick={{ fontSize: 10 }}
+                    />
                     <Tooltip
                       formatter={(val) => [formatINR(Number(val ?? 0)), 'Revenue']}
                     />
