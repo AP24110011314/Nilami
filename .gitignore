@@ -21,7 +21,8 @@ playwright-report/
 # Runtime & database data
 .data/
 /uploads/
-server/uploads/
+server/uploads/*
+!server/uploads/seed/
 
 # Logs & PIDs
 *.log
