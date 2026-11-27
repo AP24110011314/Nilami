@@ -157,7 +157,7 @@ export const AdminPage: React.FC = () => {
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'fraud'
               ? 'bg-nilami-green-dark text-white shadow-sm'
-              : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+              : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
           }`}
         >
           <AlertTriangle className="w-3.5 h-3.5" />
@@ -175,7 +175,7 @@ export const AdminPage: React.FC = () => {
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'audit'
               ? 'bg-nilami-green-dark text-white shadow-sm'
-              : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+              : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
           }`}
         >
           <History className="w-3.5 h-3.5" />
@@ -190,20 +190,20 @@ export const AdminPage: React.FC = () => {
             <h2 className="font-display font-bold text-sm text-nilami-text">
               Open Risk Detections
             </h2>
-            <span className="text-xs text-nilami-text/50">
+            <span className="text-xs text-nilami-text-muted">
               Explainable rule-based scoring (threshold 60 = flag, 70 = bid block)
             </span>
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-xs text-nilami-text/50">Loading risk flags...</div>
+            <div className="p-8 text-center text-xs text-nilami-text-muted">Loading risk flags...</div>
           ) : flags.length === 0 ? (
             <div className="p-12 text-center space-y-2">
               <ShieldCheck className="w-8 h-8 text-nilami-green-dark mx-auto" />
               <p className="font-display font-bold text-sm text-nilami-text">
                 Fraud Queue Clear
               </p>
-              <p className="text-xs text-nilami-text/50">No open risk flags requiring manual moderator review.</p>
+              <p className="text-xs text-nilami-text-muted">No open risk flags requiring manual moderator review.</p>
             </div>
           ) : (
             <div className="divide-y divide-nilami-border/40">
@@ -222,7 +222,7 @@ export const AdminPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="text-xs text-nilami-text/80 space-y-0.5">
+                    <div className="text-xs text-nilami-text-secondary space-y-0.5">
                       <p>
                         User:{' '}
                         <strong className="text-nilami-text font-bold">
@@ -238,7 +238,7 @@ export const AdminPage: React.FC = () => {
                           </strong>
                         </p>
                       )}
-                      <p className="font-mono text-[11px] text-nilami-text/60 break-all">
+                      <p className="font-mono text-[11px] text-nilami-text-muted break-all">
                         Evidence: {JSON.stringify(flag.evidence)}
                       </p>
                     </div>
@@ -291,12 +291,12 @@ export const AdminPage: React.FC = () => {
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     <span className="font-bold text-nilami-text">{log.action}</span>
-                    <span className="text-nilami-text/40">•</span>
-                    <span className="text-nilami-text/70 truncate max-w-full">
+                    <span className="text-nilami-text-muted">•</span>
+                    <span className="text-nilami-text-secondary truncate max-w-full">
                       {log.targetType}: {log.targetId}
                     </span>
                   </div>
-                  <p className="text-nilami-text/60">
+                  <p className="text-nilami-text-muted">
                     By:{' '}
                     <strong className="text-nilami-text">
                       {log.adminId?.name || 'Admin'}
@@ -304,7 +304,7 @@ export const AdminPage: React.FC = () => {
                     from IP <span className="font-mono">{log.ip}</span>
                   </p>
                 </div>
-                <span className="text-[11px] font-mono text-nilami-text/50 shrink-0 self-start sm:self-auto">
+                <span className="text-[11px] font-mono text-nilami-text-muted shrink-0 self-start sm:self-auto">
                   {new Date(log.createdAt).toLocaleString()}
                 </span>
               </div>

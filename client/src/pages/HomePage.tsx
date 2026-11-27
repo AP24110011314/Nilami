@@ -109,10 +109,11 @@ export const HomePage: React.FC = () => {
               <Search className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
+                aria-label="Search auction lots"
                 value={heroSearch}
                 onChange={(e) => setHeroSearch(e.target.value)}
                 placeholder="Search watches, collectibles, fine art..."
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-nilami-ivory-surface/95 border border-nilami-border-strong text-sm text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark focus:ring-1 focus:ring-nilami-green-dark shadow-sm"
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-nilami-ivory-surface/95 border border-nilami-border-strong text-base sm:text-sm text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark focus:ring-1 focus:ring-nilami-green-dark shadow-sm"
               />
             </div>
             <button
@@ -152,7 +153,7 @@ export const HomePage: React.FC = () => {
               <h2 className="font-display font-bold text-lg text-nilami-text leading-tight">
                 Ending Soon
               </h2>
-              <p className="text-xs text-nilami-text/60">
+              <p className="text-xs text-nilami-text-muted">
                 Auctions in their final minutes of active bidding
               </p>
             </div>
@@ -173,7 +174,7 @@ export const HomePage: React.FC = () => {
           ) : endingSoonAuctions.length > 0 ? (
             endingSoonAuctions.map((auction) => <AuctionCard key={auction.id} auction={auction} />)
           ) : (
-            <div className="col-span-full py-12 text-center text-xs text-nilami-text/50 bg-nilami-sand/20 rounded-2xl border border-nilami-border/50">
+            <div className="col-span-full py-12 text-center text-xs text-nilami-text-muted bg-nilami-sand/20 rounded-2xl border border-nilami-border/50">
               No live auctions ending in the next few minutes. Browse upcoming lots below.
             </div>
           )}
@@ -187,7 +188,7 @@ export const HomePage: React.FC = () => {
             <h2 className="font-display font-bold text-2xl text-nilami-text tracking-tight">
               Featured Categories
             </h2>
-            <p className="text-xs text-nilami-text/60">
+            <p className="text-xs text-nilami-text-muted">
               Curated collections inspected by certified appraisers
             </p>
           </div>
@@ -237,7 +238,7 @@ export const HomePage: React.FC = () => {
               <h2 className="font-display font-bold text-2xl text-nilami-text tracking-tight">
                 Trending Lots
               </h2>
-              <p className="text-xs text-nilami-text/60">
+              <p className="text-xs text-nilami-text-muted">
                 Most active bidding wars across the platform
               </p>
             </div>
@@ -257,7 +258,7 @@ export const HomePage: React.FC = () => {
           ) : trendingAuctions.length > 0 ? (
             trendingAuctions.map((auction) => <AuctionCard key={auction.id} auction={auction} />)
           ) : (
-            <div className="col-span-full py-12 text-center text-xs text-nilami-text/50 bg-nilami-sand/20 rounded-2xl border border-nilami-border/50">
+            <div className="col-span-full py-12 text-center text-xs text-nilami-text-muted bg-nilami-sand/20 rounded-2xl border border-nilami-border/50">
               No active bids yet. Place a bid to kick off the trending list!
             </div>
           )}
@@ -273,7 +274,7 @@ export const HomePage: React.FC = () => {
           <h2 className="font-display font-black text-3xl text-nilami-green-dark tracking-tight">
             How Nilami Works
           </h2>
-          <p className="text-xs text-nilami-text/70 leading-relaxed">
+          <p className="text-xs text-nilami-text-secondary leading-relaxed">
             Engineered from first principles to eradicate race conditions, phantom outbids, and last-second bot snipes.
           </p>
         </div>
@@ -286,7 +287,7 @@ export const HomePage: React.FC = () => {
             <h3 className="font-display font-bold text-base text-nilami-text">
               Verified Lots
             </h3>
-            <p className="text-xs text-nilami-text/70 leading-relaxed">
+            <p className="text-xs text-nilami-text-secondary leading-relaxed">
               Every item is inspected with verified condition ratings, high-resolution photography, and guaranteed reserves.
             </p>
           </div>
@@ -298,7 +299,7 @@ export const HomePage: React.FC = () => {
             <h3 className="font-display font-bold text-base text-nilami-text">
               Atomic Bidding
             </h3>
-            <p className="text-xs text-nilami-text/70 leading-relaxed">
+            <p className="text-xs text-nilami-text-secondary leading-relaxed">
               MongoDB transactions and authoritative cluster clocks ($$NOW) validate bids server-side. Zero browser clock dependency.
             </p>
           </div>
@@ -310,7 +311,7 @@ export const HomePage: React.FC = () => {
             <h3 className="font-display font-bold text-base text-nilami-text">
               Anti-Snipe Defense
             </h3>
-            <p className="text-xs text-nilami-text/70 leading-relaxed">
+            <p className="text-xs text-nilami-text-secondary leading-relaxed">
               Any bid placed within the final 10 seconds automatically extends the auction by 30 seconds, giving genuine bidders fair rebuttal.
             </p>
           </div>
@@ -322,7 +323,7 @@ export const HomePage: React.FC = () => {
             <h3 className="font-display font-bold text-base text-nilami-text">
               Verified Escrow
             </h3>
-            <p className="text-xs text-nilami-text/70 leading-relaxed">
+            <p className="text-xs text-nilami-text-secondary leading-relaxed">
               Winning bids settle via encrypted Razorpay &amp; 3DS escrow checkout. Funds release securely upon verified fulfillment.
             </p>
           </div>
@@ -338,7 +339,7 @@ export const HomePage: React.FC = () => {
           <h2 className="font-display font-black text-2xl sm:text-3xl text-nilami-green-dark">
             Consign your rare collection to qualified bidders worldwide.
           </h2>
-          <p className="text-xs text-nilami-text/80 leading-relaxed">
+          <p className="text-xs text-nilami-text-secondary leading-relaxed">
             No upfront listing fees. Comprehensive analytics, automated anti-sniping protection, and guaranteed escrow settlements.
           </p>
         </div>
@@ -366,7 +367,7 @@ export const HomePage: React.FC = () => {
             <h2 className="font-display font-bold text-base text-nilami-text">
               Platform Telemetry & Live Nodes
             </h2>
-            <p className="text-xs text-nilami-text/60">
+            <p className="text-xs text-nilami-text-muted">
               Real-time health of native infrastructure nodes
             </p>
           </div>
@@ -392,12 +393,12 @@ export const HomePage: React.FC = () => {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="p-4 rounded-2xl bg-nilami-ivory/80 border border-nilami-border/60 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text/70">
+              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text-secondary">
                 <span className="flex items-center gap-1.5">
                   <Database className="w-4 h-4 text-nilami-green-dark" />
                   MongoDB
                 </span>
-                <span className="font-mono text-[11px] text-nilami-text/50">
+                <span className="font-mono text-[11px] text-nilami-text-muted">
                   {health?.mongoTarget || 'Atlas Cloud'}
                 </span>
               </div>
@@ -417,12 +418,12 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-2xl bg-nilami-ivory/80 border border-nilami-border/60 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text/70">
+              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text-secondary">
                 <span className="flex items-center gap-1.5">
                   <Server className="w-4 h-4 text-nilami-green-dark" />
                   Redis Queue
                 </span>
-                <span className="font-mono text-[11px] text-nilami-text/50">BullMQ</span>
+                <span className="font-mono text-[11px] text-nilami-text-muted">BullMQ</span>
               </div>
               <div className="flex items-center gap-2">
                 {health?.redis === 'ok' ? (
@@ -440,12 +441,12 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-2xl bg-nilami-ivory/80 border border-nilami-border/60 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text/70">
+              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text-secondary">
                 <span className="flex items-center gap-1.5">
                   <Clock className="w-4 h-4 text-nilami-green-dark" />
                   Authoritative Clock
                 </span>
-                <span className="font-mono text-[11px] text-nilami-text/40">$$NOW</span>
+                <span className="font-mono text-[11px] text-nilami-text-muted">$$NOW</span>
               </div>
               <p className="text-xs font-mono text-nilami-text truncate">
                 {health?.serverTime || (loading ? 'Synchronizing...' : 'Unavailable')}
@@ -453,9 +454,9 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-2xl bg-nilami-ivory/80 border border-nilami-border/60 space-y-2">
-              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text/70">
+              <div className="flex items-center justify-between text-xs font-semibold text-nilami-text-secondary">
                 <span>Process Uptime</span>
-                <span className="font-mono text-[11px] text-nilami-text/40">API Node</span>
+                <span className="font-mono text-[11px] text-nilami-text-muted">API Node</span>
               </div>
               <p className="text-sm font-bold text-nilami-text font-mono">
                 {health ? `${Math.floor(health.uptime)}s` : loading ? '...' : '0s'}

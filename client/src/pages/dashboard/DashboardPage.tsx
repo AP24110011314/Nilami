@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useAuthStore } from '../../store/auth.js';
 import { apiClient, ApiError, type AuctionItem } from '../../api/client.js';
 import { formatINR } from '../../lib/money.js';
@@ -47,7 +47,25 @@ interface MyWatchItem {
 
 export const DashboardPage: React.FC = () => {
   const { user, setUser } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<'overview' | 'bids' | 'wins' | 'watchlist' | 'analytics'>('overview');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialTabParam = searchParams.get('tab');
+  const validTab = (t: string | null): 'overview' | 'bids' | 'wins' | 'watchlist' | 'analytics' =>
+    t === 'bids' || t === 'wins' || t === 'watchlist' || t === 'analytics' ? t : 'overview';
+  const [activeTab, setActiveTabState] = useState<'overview' | 'bids' | 'wins' | 'watchlist' | 'analytics'>(
+    validTab(initialTabParam),
+  );
+
+  useEffect(() => {
+    setActiveTabState(validTab(searchParams.get('tab')));
+  }, [searchParams]);
+
+  const setActiveTab = (tab: 'overview' | 'bids' | 'wins' | 'watchlist' | 'analytics') => {
+    setActiveTabState(tab);
+    const next = new URLSearchParams(searchParams);
+    if (tab === 'overview') next.delete('tab');
+    else next.set('tab', tab);
+    setSearchParams(next, { replace: true });
+  };
 
   const [myBids, setMyBids] = useState<MyBidItem[]>([]);
   const [myWins, setMyWins] = useState<MyWinItem[]>([]);
@@ -154,12 +172,12 @@ export const DashboardPage: React.FC = () => {
                 </span>
               )}
             </div>
-            <p className="text-xs text-nilami-text/60">{user.email}</p>
+            <p className="text-xs text-nilami-text-muted">{user.email}</p>
             <div className="flex gap-2 mt-2">
               {(user?.roles || []).map((role) => (
                 <span
                   key={role}
-                  className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-nilami-sand text-nilami-text/80 border border-nilami-border/60"
+                  className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-nilami-sand text-nilami-text-secondary border border-nilami-border/60"
                 >
                   {role}
                 </span>
@@ -203,7 +221,7 @@ export const DashboardPage: React.FC = () => {
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
             activeTab === 'overview'
               ? 'bg-nilami-green-dark text-white shadow-sm'
-              : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+              : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
           }`}
         >
           Overview & Stats
@@ -214,7 +232,7 @@ export const DashboardPage: React.FC = () => {
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'bids'
               ? 'bg-nilami-green-dark text-white shadow-sm'
-              : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+              : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
           }`}
         >
           <span>Active Bids</span>
@@ -232,7 +250,7 @@ export const DashboardPage: React.FC = () => {
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'wins'
               ? 'bg-nilami-green-dark text-white shadow-sm'
-              : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+              : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
           }`}
         >
           <span>Won Lots</span>
@@ -250,7 +268,7 @@ export const DashboardPage: React.FC = () => {
           className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'watchlist'
               ? 'bg-nilami-green-dark text-white shadow-sm'
-              : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+              : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
           }`}
         >
           <span>Watchlist</span>
@@ -269,7 +287,7 @@ export const DashboardPage: React.FC = () => {
             className={`shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
               activeTab === 'analytics'
                 ? 'bg-nilami-green-dark text-white shadow-sm'
-                : 'text-nilami-text/70 hover:bg-nilami-sand/50'
+                : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
             }`}
           >
             <BarChart3
@@ -286,7 +304,7 @@ export const DashboardPage: React.FC = () => {
       {activeTab === 'overview' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
           <div className="bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-nilami-text/50 text-xs font-bold">
+            <div className="flex items-center justify-between text-nilami-text-muted text-xs font-bold">
               <span>BIDS PLACED</span>
               <Gavel className="w-4 h-4 text-nilami-green-dark" />
             </div>
@@ -296,7 +314,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-nilami-text/50 text-xs font-bold">
+            <div className="flex items-center justify-between text-nilami-text-muted text-xs font-bold">
               <span>AUCTIONS WON</span>
               <Award className="w-4 h-4 text-nilami-green-dark" />
             </div>
@@ -306,7 +324,7 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border shadow-sm space-y-2">
-            <div className="flex items-center justify-between text-nilami-text/50 text-xs font-bold">
+            <div className="flex items-center justify-between text-nilami-text-muted text-xs font-bold">
               <span>AUCTIONS CONSIGNED</span>
               <TrendingUp className="w-4 h-4 text-nilami-tan-dark" />
             </div>
@@ -321,12 +339,12 @@ export const DashboardPage: React.FC = () => {
       {activeTab === 'bids' && (
         <div className="space-y-4">
           {loadingActivities ? (
-            <div className="py-12 text-center text-xs text-nilami-text/50">Loading bids...</div>
+            <div className="py-12 text-center text-xs text-nilami-text-muted">Loading bids...</div>
           ) : (myBids || []).length === 0 ? (
             <div className="py-16 text-center bg-nilami-sand-surface rounded-3xl border border-nilami-border space-y-2">
               <Gavel className="w-8 h-8 text-nilami-tan-dark mx-auto" />
               <p className="font-bold text-nilami-text text-sm">No bids placed yet</p>
-              <p className="text-xs text-nilami-text/60">
+              <p className="text-xs text-nilami-text-muted">
                 Explore active catalog lots to place your first bid.
               </p>
               <Link
@@ -346,7 +364,11 @@ export const DashboardPage: React.FC = () => {
                   <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
                     <img
                       src={resolveImageUrl(auction.images[0]?.url) || getCategoryFallbackImage(auction.category)}
-                      alt=""
+                      alt={auction.title}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getCategoryFallbackImage(auction.category);
                       }}
@@ -370,7 +392,7 @@ export const DashboardPage: React.FC = () => {
                           </span>
                         )}
                       </div>
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-nilami-text/60">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-nilami-text-muted">
                         <span>
                           Current:{' '}
                           <strong className="text-nilami-text">
@@ -406,12 +428,12 @@ export const DashboardPage: React.FC = () => {
       {activeTab === 'wins' && (
         <div className="space-y-4">
           {loadingActivities ? (
-            <div className="py-12 text-center text-xs text-nilami-text/50">Loading wins...</div>
+            <div className="py-12 text-center text-xs text-nilami-text-muted">Loading wins...</div>
           ) : (myWins || []).length === 0 ? (
             <div className="py-16 text-center bg-nilami-sand-surface rounded-3xl border border-nilami-border space-y-2">
               <Award className="w-8 h-8 text-nilami-tan-dark mx-auto" />
               <p className="font-bold text-nilami-text text-sm">No won auctions yet</p>
-              <p className="text-xs text-nilami-text/60">
+              <p className="text-xs text-nilami-text-muted">
                 When you win an auction, it will appear here for checkout.
               </p>
             </div>
@@ -425,7 +447,11 @@ export const DashboardPage: React.FC = () => {
                   <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
                     <img
                       src={resolveImageUrl(auction.images[0]?.url) || getCategoryFallbackImage(auction.category)}
-                      alt=""
+                      alt={auction.title}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getCategoryFallbackImage(auction.category);
                       }}
@@ -440,7 +466,7 @@ export const DashboardPage: React.FC = () => {
                           Won
                         </span>
                       </div>
-                      <p className="text-xs text-nilami-text/60">
+                      <p className="text-xs text-nilami-text-muted">
                         Final Price:{' '}
                         <strong className="text-nilami-text font-mono font-bold">
                           {formatINR(finalPrice)}
@@ -493,12 +519,12 @@ export const DashboardPage: React.FC = () => {
       {activeTab === 'watchlist' && (
         <div className="space-y-4">
           {loadingActivities ? (
-            <div className="py-12 text-center text-xs text-nilami-text/50">Loading watchlist...</div>
+            <div className="py-12 text-center text-xs text-nilami-text-muted">Loading watchlist...</div>
           ) : (myWatchlist || []).length === 0 ? (
             <div className="py-16 text-center bg-nilami-sand-surface rounded-3xl border border-nilami-border space-y-2">
               <Bookmark className="w-8 h-8 text-nilami-tan-dark mx-auto" />
               <p className="font-bold text-nilami-text text-sm">No watched lots</p>
-              <p className="text-xs text-nilami-text/60">
+              <p className="text-xs text-nilami-text-muted">
                 Click the watch button on any lot to track live bids.
               </p>
             </div>
@@ -512,7 +538,11 @@ export const DashboardPage: React.FC = () => {
                   <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
                     <img
                       src={resolveImageUrl(auction.images[0]?.url) || getCategoryFallbackImage(auction.category)}
-                      alt=""
+                      alt={auction.title}
+                      width={64}
+                      height={64}
+                      loading="lazy"
+                      decoding="async"
                       onError={(e) => {
                         (e.target as HTMLImageElement).src = getCategoryFallbackImage(auction.category);
                       }}
@@ -525,7 +555,7 @@ export const DashboardPage: React.FC = () => {
                       >
                         {auction.title}
                       </Link>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-nilami-text/60">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-nilami-text-muted">
                         <span>Current: <strong className="text-nilami-text">{formatINR(auction.currentPrice)}</strong></span>
                         {reminderMinutesBefore && (
                           <>
@@ -558,7 +588,7 @@ export const DashboardPage: React.FC = () => {
         <div className="space-y-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text/50">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
                 Total Succeeded Revenue
               </span>
               <p className="text-xl font-black text-nilami-text font-mono">
@@ -567,7 +597,7 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text/50">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
                 Sell-Through Rate
               </span>
               <p className="text-xl font-black text-nilami-green-dark font-mono">
@@ -576,7 +606,7 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text/50">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
                 Avg Final / Starting Ratio
               </span>
               <p className="text-xl font-black text-nilami-tan-dark font-mono">
@@ -585,7 +615,7 @@ export const DashboardPage: React.FC = () => {
             </div>
 
             <div className="bg-nilami-sand-surface p-5 rounded-2xl border border-nilami-border shadow-sm space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text/50">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-nilami-text-muted">
                 Avg Bids Per Auction
               </span>
               <p className="text-xl font-black text-nilami-text font-mono">
@@ -599,7 +629,7 @@ export const DashboardPage: React.FC = () => {
               14-Day Daily Revenue Progression
             </h3>
             {!sellerAnalytics.dailyRevenue || sellerAnalytics.dailyRevenue.length === 0 ? (
-              <p className="text-xs text-nilami-text/50 py-8 text-center">
+              <p className="text-xs text-nilami-text-muted py-8 text-center">
                 No payment data recorded in the last 14 days.
               </p>
             ) : (

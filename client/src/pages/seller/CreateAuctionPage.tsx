@@ -15,10 +15,14 @@ export const CreateAuctionPage: React.FC = () => {
   const [reservePriceRupees, setReservePriceRupees] = useState('');
   const [minIncrementRupees, setMinIncrementRupees] = useState('1000');
 
-  // Defaults: starts in 2 minutes, ends in 2 hours
+  // Defaults in user's local timezone: starts in 2 minutes, ends in 2 hours
+  const toLocalDateTimeInput = (d: Date) => {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
   const now = new Date();
-  const defaultStartsAt = new Date(now.getTime() + 2 * 60 * 1000).toISOString().slice(0, 16);
-  const defaultEndsAt = new Date(now.getTime() + 120 * 60 * 1000).toISOString().slice(0, 16);
+  const defaultStartsAt = toLocalDateTimeInput(new Date(now.getTime() + 2 * 60 * 1000));
+  const defaultEndsAt = toLocalDateTimeInput(new Date(now.getTime() + 120 * 60 * 1000));
 
   const [startsAt, setStartsAt] = useState(defaultStartsAt);
   const [endsAt, setEndsAt] = useState(defaultEndsAt);

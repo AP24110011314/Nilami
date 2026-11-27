@@ -82,7 +82,7 @@ export const AuctionDetailPage: React.FC = () => {
     return (
       <div className="py-24 text-center space-y-4">
         <Loader2 className="w-10 h-10 text-nilami-green-dark animate-spin mx-auto" />
-        <p className="text-sm font-semibold text-nilami-text/60">
+        <p className="text-sm font-semibold text-nilami-text-muted">
           Connecting to live lot synchronization...
         </p>
       </div>
@@ -97,7 +97,7 @@ export const AuctionDetailPage: React.FC = () => {
         <h2 className="font-display font-bold text-xl text-nilami-text">
           Auction Lot Not Found
         </h2>
-        <p className="text-xs text-nilami-text/60">{errorMsg}</p>
+        <p className="text-xs text-nilami-text-muted">{errorMsg}</p>
         <Link
           to="/auctions"
           className="inline-block px-5 py-2.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-xs transition"
@@ -140,7 +140,7 @@ export const AuctionDetailPage: React.FC = () => {
       auction.status === 'payment_failed'
     ) {
       return (
-        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-sand text-nilami-text/70 border border-nilami-border/80">
+        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-sand text-nilami-text-secondary border border-nilami-border/80">
           {auction.status === 'active' ? 'Closing...' : 'Closed'}
         </span>
       );
@@ -183,7 +183,7 @@ export const AuctionDetailPage: React.FC = () => {
       )}
 
       {/* Breadcrumb & Live Stream Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs text-nilami-text/60">
+      <div className="flex flex-wrap items-center justify-between gap-3 sm:gap-4 text-xs text-nilami-text-muted">
         <div className="flex items-center gap-2 min-w-0 max-w-full">
           <Link to="/auctions" className="hover:text-nilami-green-dark transition shrink-0">
             Auctions
@@ -246,7 +246,7 @@ export const AuctionDetailPage: React.FC = () => {
             {/* Main Image with Zoom Trigger */}
             <div className="group relative aspect-4/3 bg-nilami-sand/30 rounded-3xl overflow-hidden border border-nilami-border shadow-sm">
               {detailImgError ? (
-                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-nilami-sand/40 to-nilami-ivory-surface text-nilami-text/40 p-8 select-none">
+                <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-nilami-sand/40 to-nilami-ivory-surface text-nilami-text-muted p-8 select-none">
                   <Gavel className="w-16 h-16 text-nilami-green-dark/40 mb-3" />
                   <span className="text-base font-bold text-nilami-text text-center line-clamp-2 max-w-md">
                     {auction.title}
@@ -322,13 +322,13 @@ export const AuctionDetailPage: React.FC = () => {
             <h2 className="font-display font-bold text-lg text-nilami-text">
               Lot Description
             </h2>
-            <div className="text-sm text-nilami-text/80 leading-relaxed whitespace-pre-line">
+            <div className="text-sm text-nilami-text-secondary leading-relaxed whitespace-pre-line">
               {auction.description}
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-nilami-border/60 text-xs">
               <div>
-                <span className="text-nilami-text/50 block font-medium">
+                <span className="text-nilami-text-muted block font-medium">
                   Condition
                 </span>
                 <span className="font-bold text-nilami-text capitalize">
@@ -336,7 +336,7 @@ export const AuctionDetailPage: React.FC = () => {
                 </span>
               </div>
               <div>
-                <span className="text-nilami-text/50 block font-medium">
+                <span className="text-nilami-text-muted block font-medium">
                   Category
                 </span>
                 <span className="font-bold text-nilami-text capitalize">
@@ -344,7 +344,7 @@ export const AuctionDetailPage: React.FC = () => {
                 </span>
               </div>
               <div>
-                <span className="text-nilami-text/50 block font-medium">
+                <span className="text-nilami-text-muted block font-medium">
                   Financial Precision
                 </span>
                 <span className="font-bold text-nilami-text">
@@ -370,7 +370,7 @@ export const AuctionDetailPage: React.FC = () => {
                 <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-green-subtle/80 text-nilami-green-dark border border-nilami-green/30">
                   {auction.status}
                 </span>
-                <div className="flex items-center gap-1.5 text-xs text-nilami-text/50 font-mono">
+                <div className="flex items-center gap-1.5 text-xs text-nilami-text-muted font-mono">
                   <Clock className="w-3.5 h-3.5" />
                   <span>Ends: {new Date(auction.endsAt).toLocaleTimeString()}</span>
                 </div>
@@ -388,7 +388,7 @@ export const AuctionDetailPage: React.FC = () => {
             >
               <div className="flex items-baseline justify-between">
                 <div>
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-nilami-text/50 block">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-nilami-text-muted block">
                     Current High Bid
                   </span>
                   <span
@@ -400,7 +400,7 @@ export const AuctionDetailPage: React.FC = () => {
                   </span>
                 </div>
                 <div className="text-right">
-                  <span className="text-[10px] uppercase font-bold tracking-wider text-nilami-text/50 block">
+                  <span className="text-[10px] uppercase font-bold tracking-wider text-nilami-text-muted block">
                     Next Minimum
                   </span>
                   <span className="text-sm font-bold text-nilami-green-dark font-mono">
@@ -470,11 +470,11 @@ export const AuctionDetailPage: React.FC = () => {
               </div>
             ) : auction.status === 'unsold' ? (
               <div className="p-6 rounded-2xl bg-nilami-sand/40 border border-nilami-border text-center space-y-2">
-                <AlertCircle className="w-6 h-6 text-nilami-text/40 mx-auto" />
+                <AlertCircle className="w-6 h-6 text-nilami-text-muted mx-auto" />
                 <h3 className="font-bold text-sm text-nilami-text">
                   Auction Ended Unsold
                 </h3>
-                <p className="text-xs text-nilami-text/60">
+                <p className="text-xs text-nilami-text-muted">
                   This lot ended without meeting the reserve price or receiving qualifying bids.
                 </p>
               </div>
@@ -515,7 +515,7 @@ export const AuctionDetailPage: React.FC = () => {
                 <h3 className="font-bold text-sm text-nilami-text">
                   Auction Closed
                 </h3>
-                <p className="text-xs text-nilami-text/60">
+                <p className="text-xs text-nilami-text-muted">
                   Winning Bid:{' '}
                   <strong className="font-bold text-nilami-text">
                     {formatINR(auction.finalPrice || auction.currentPrice)}
@@ -532,7 +532,7 @@ export const AuctionDetailPage: React.FC = () => {
                 >
                   Sign In to Place a Bid
                 </Link>
-                <p className="text-center text-xs text-nilami-text/50">
+                <p className="text-center text-xs text-nilami-text-muted">
                   New to Nilami?{' '}
                   <Link to="/register" className="text-nilami-green-dark font-bold hover:underline">
                     Create free account
@@ -542,7 +542,7 @@ export const AuctionDetailPage: React.FC = () => {
             )}
 
             {serverTime && (
-              <div className="flex items-center justify-between text-[11px] font-mono text-nilami-text/50 pt-2 border-t border-nilami-border/60">
+              <div className="flex items-center justify-between text-[11px] font-mono text-nilami-text-muted pt-2 border-t border-nilami-border/60">
                 <span>Cluster Server Clock:</span>
                 <span>{new Date(serverTime).toLocaleTimeString()}</span>
               </div>
@@ -555,7 +555,7 @@ export const AuctionDetailPage: React.FC = () => {
               to={`/users/${auction.seller.id}`}
               className="block bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border hover:border-nilami-border-strong shadow-sm space-y-3 transition"
             >
-              <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text/50">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text-muted">
                 Seller Information
               </h3>
               <div className="flex items-center justify-between">
@@ -573,13 +573,13 @@ export const AuctionDetailPage: React.FC = () => {
                         {auction.seller.ratingAvg > 0 ? auction.seller.ratingAvg.toFixed(1) : 'New Seller'}
                       </span>
                       {auction.seller.ratingCount > 0 && (
-                        <span className="text-nilami-text/50">({auction.seller.ratingCount})</span>
+                        <span className="text-nilami-text-muted">({auction.seller.ratingCount})</span>
                       )}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-nilami-sand/50 border border-nilami-border text-nilami-text/80 text-[11px] font-semibold">
+                <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-nilami-sand/50 border border-nilami-border text-nilami-text-secondary text-[11px] font-semibold">
                   <Info className="w-3.5 h-3.5 text-nilami-tan-dark" />
                   <span>Profile &amp; Reviews</span>
                 </div>

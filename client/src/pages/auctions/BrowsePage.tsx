@@ -184,7 +184,7 @@ export const BrowsePage: React.FC = () => {
           <h1 className="font-display font-black text-3xl sm:text-4xl text-nilami-text tracking-tight">
             Browse Auctions
           </h1>
-          <p className="text-xs sm:text-sm text-nilami-text/60">
+          <p className="text-xs sm:text-sm text-nilami-text-muted">
             Discover {total} authenticated lots with real-time atomic bidding
           </p>
         </div>
@@ -192,13 +192,14 @@ export const BrowsePage: React.FC = () => {
         {/* Global Search Bar */}
         <form onSubmit={handleSearchSubmit} className="flex gap-2 max-w-md w-full">
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-nilami-text/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
+              aria-label="Search auctions"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search title, brand, keyword..."
-              className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-nilami-sand-surface border border-nilami-border text-sm text-nilami-text placeholder:text-nilami-text/40 focus:outline-none focus:border-nilami-green-dark focus:ring-1 focus:ring-nilami-green-dark"
+              className="w-full pl-9 pr-8 py-2.5 rounded-xl bg-nilami-sand-surface border border-nilami-border text-base sm:text-sm text-nilami-text placeholder:text-nilami-text-muted focus:outline-none focus:border-nilami-green-dark focus:ring-1 focus:ring-nilami-green-dark"
             />
             {searchInput && (
               <button
@@ -207,7 +208,7 @@ export const BrowsePage: React.FC = () => {
                   setSearchInput('');
                   updateParam('q', '');
                 }}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-nilami-text/40 hover:text-nilami-text"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-nilami-text-muted hover:text-nilami-text"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -381,7 +382,7 @@ export const BrowsePage: React.FC = () => {
 
           {/* Categories */}
           <div className="space-y-3">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text/50">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text-muted">
               Categories
             </h3>
             <div className="space-y-1">
@@ -398,7 +399,7 @@ export const BrowsePage: React.FC = () => {
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
                       isSelected
                         ? 'bg-nilami-green-dark text-white font-bold shadow-sm'
-                        : 'text-nilami-text/80 hover:bg-nilami-sand/50'
+                        : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
                     }`}
                   >
                     <span>{cat.label}</span>
@@ -411,7 +412,7 @@ export const BrowsePage: React.FC = () => {
 
           {/* Status Filter */}
           <div className="space-y-3 pt-3 border-t border-nilami-border/60">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text/50">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text-muted">
               Auction Status
             </h3>
             <div className="space-y-1">
@@ -428,7 +429,7 @@ export const BrowsePage: React.FC = () => {
                     className={`w-full flex items-center justify-between px-3 py-2 rounded-xl text-xs font-semibold transition cursor-pointer ${
                       isSelected
                         ? 'bg-nilami-green-dark text-white font-bold shadow-sm'
-                        : 'text-nilami-text/80 hover:bg-nilami-sand/50'
+                        : 'text-nilami-text-secondary hover:bg-nilami-sand/50'
                     }`}
                   >
                     <span>{st.label}</span>
@@ -441,12 +442,12 @@ export const BrowsePage: React.FC = () => {
 
           {/* Price Range Filter */}
           <div className="space-y-3 pt-3 border-t border-nilami-border/60">
-            <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text/50">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text-muted">
               Price Range (₹)
             </h3>
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label htmlFor="min-price-input" className="text-[10px] text-nilami-text/50 block mb-1">
+                <label htmlFor="min-price-input" className="text-[10px] text-nilami-text-muted block mb-1">
                   Min ₹
                 </label>
                 <input
@@ -459,7 +460,7 @@ export const BrowsePage: React.FC = () => {
                 />
               </div>
               <div>
-                <label htmlFor="max-price-input" className="text-[10px] text-nilami-text/50 block mb-1">
+                <label htmlFor="max-price-input" className="text-[10px] text-nilami-text-muted block mb-1">
                   Max ₹
                 </label>
                 <input
@@ -511,7 +512,7 @@ export const BrowsePage: React.FC = () => {
                 <h3 className="font-display font-bold text-lg text-nilami-text">
                   No auctions found
                 </h3>
-                <p className="text-xs text-nilami-text/60">
+                <p className="text-xs text-nilami-text-muted">
                   We couldn&apos;t find any lots matching your current filter criteria.
                 </p>
               </div>
@@ -542,7 +543,7 @@ export const BrowsePage: React.FC = () => {
                   >
                     Previous
                   </button>
-                  <span className="text-xs font-medium text-nilami-text/60 px-3 font-mono">
+                  <span className="text-xs font-medium text-nilami-text-muted px-3 font-mono">
                     Page {page} of {totalPages}
                   </span>
                   <button

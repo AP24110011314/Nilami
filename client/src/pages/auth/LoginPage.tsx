@@ -110,7 +110,7 @@ export const LoginPage: React.FC = () => {
         </button>
       </form>
 
-      <div className="text-center text-xs text-nilami-text/60 pt-2 border-t border-nilami-border/60">
+      <div className="text-center text-xs text-nilami-text-muted pt-2 border-t border-nilami-border/60">
         Don&apos;t have an account?{' '}
         <Link to="/register" className="font-bold text-nilami-green-dark hover:underline">
           Create free account

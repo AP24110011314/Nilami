@@ -99,7 +99,7 @@ export const RegisterPage: React.FC = () => {
             className={`flex items-center justify-center gap-2 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer ${
               role === 'seller'
                 ? 'bg-nilami-green-dark text-white shadow-sm'
-                : 'text-nilami-text/70 hover:text-nilami-text'
+                : 'text-nilami-text-secondary hover:text-nilami-text'
             }`}
           >
             <Store className="w-3.5 h-3.5" />
@@ -108,11 +108,11 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text/60">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted">
             Full Name
           </label>
           <div className="relative">
-            <User className="w-4 h-4 text-nilami-text/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <User className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               required
@@ -125,11 +125,11 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text/60">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted">
             Email Address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-nilami-text/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="email"
               required
@@ -142,11 +142,11 @@ export const RegisterPage: React.FC = () => {
         </div>
 
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text/60">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted">
             Password (min 8 chars)
           </label>
           <div className="relative">
-            <Lock className="w-4 h-4 text-nilami-text/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Lock className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="password"
               required
@@ -169,7 +169,7 @@ export const RegisterPage: React.FC = () => {
         </button>
       </form>
 
-      <div className="text-center text-xs text-nilami-text/60 pt-2 border-t border-nilami-border/60">
+      <div className="text-center text-xs text-nilami-text-muted pt-2 border-t border-nilami-border/60">
         Already have an account?{' '}
         <Link to="/login" className="font-bold text-nilami-green-dark hover:underline">
           Sign In

@@ -80,7 +80,15 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
   // - red under 10s
   // - brand green for normal live
   const renderCountdownChip = () => {
-    if (countdown.isEnded || auction.status === 'completed' || auction.status === 'unsold') {
+    if (auction.status === 'cancelled') {
+      return (
+        <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-nilami-danger-surface text-nilami-danger-dark border border-nilami-danger-border shadow-sm">
+          Cancelled
+        </span>
+      );
+    }
+
+    if (countdown.isEnded || auction.status === 'completed' || auction.status === 'unsold' || auction.status === 'payment_pending' || auction.status === 'payment_failed') {
       return (
         <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-nilami-sand text-nilami-text shadow-sm">
           Ended
@@ -98,8 +106,8 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
 
     if (countdown.phase === 'red') {
       return (
-        <span className="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-nilami-danger-dark text-white border border-nilami-danger-border shadow-md animate-pulse flex items-center gap-1.5">
-          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping" />
+        <span className="px-2.5 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-nilami-danger-dark text-white border border-nilami-danger-border shadow-md animate-pulse motion-reduce:animate-none flex items-center gap-1.5">
+          <span className="w-1.5 h-1.5 rounded-full bg-white animate-ping motion-reduce:animate-none" />
           <span>{countdown.formatted}</span>
         </span>
       );
@@ -116,7 +124,7 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
 
     return (
       <span className="px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-nilami-green-dark text-white shadow-sm flex items-center gap-1">
-        <span className="w-1.5 h-1.5 rounded-full bg-nilami-tan animate-pulse" />
+        <span className="w-1.5 h-1.5 rounded-full bg-nilami-tan animate-pulse motion-reduce:animate-none" />
         <span>{countdown.formatted}</span>
       </span>
     );
@@ -143,9 +151,12 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
           <img
             src={imgSrc}
             alt={auction.title}
+            width={400}
+            height={300}
             onError={handleImageError}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 ease-out motion-reduce:transition-none motion-reduce:group-hover:scale-100"
             loading="lazy"
+            decoding="async"
           />
         )}
 
@@ -166,10 +177,10 @@ export const AuctionCard: React.FC<AuctionCardProps> = ({
           onClick={handleWatchClick}
           disabled={watchLoading}
           aria-label={watching ? 'Remove from watchlist' : 'Add to watchlist'}
-          className={`absolute top-3 right-3 z-10 p-2 rounded-xl backdrop-blur-md transition-all shadow-sm cursor-pointer ${
+          className={`absolute top-2.5 right-2.5 z-10 min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl backdrop-blur-md transition-all shadow-sm cursor-pointer ${
             watching
               ? 'bg-nilami-tan text-nilami-text border border-nilami-border-strong hover:bg-nilami-sand'
-              : 'bg-nilami-text/70 text-nilami-ivory hover:bg-nilami-text hover:text-white'
+              : 'bg-nilami-text/75 text-nilami-ivory hover:bg-nilami-text hover:text-white'
           }`}
           title={watching ? 'Watching (Click to remove)' : 'Add to Watchlist'}
         >

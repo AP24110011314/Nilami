@@ -46,7 +46,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 p-2 text-nilami-text/50 hover:text-nilami-text rounded-full hover:bg-nilami-sand/50 transition cursor-pointer"
+          className="absolute top-4 right-4 p-2 text-nilami-text-muted hover:text-nilami-text rounded-full hover:bg-nilami-sand/50 transition cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -68,7 +68,7 @@ export const ReviewModal: React.FC<ReviewModalProps> = ({
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text/60 block">
+            <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted block">
               Rating
             </label>
             <div className="flex gap-2">

@@ -163,7 +163,7 @@ export const Header: React.FC = () => {
             <div className="flex items-center gap-1.5 sm:gap-2">
               <Link
                 to="/login"
-                className="px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-nilami-text/80 hover:text-nilami-green-dark transition whitespace-nowrap"
+                className="px-2.5 sm:px-3.5 py-2 text-xs font-semibold text-nilami-text-secondary hover:text-nilami-green-dark transition whitespace-nowrap"
               >
                 Sign In
               </Link>
@@ -182,7 +182,7 @@ export const Header: React.FC = () => {
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileMenuOpen}
-            className="md:hidden p-2 rounded-xl text-nilami-text/80 hover:bg-nilami-sand/50 transition cursor-pointer"
+            className="md:hidden p-2 rounded-xl text-nilami-text-secondary hover:bg-nilami-sand/50 transition cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

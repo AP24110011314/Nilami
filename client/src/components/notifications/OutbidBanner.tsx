@@ -64,7 +64,7 @@ export function OutbidBanner() {
           <button
             type="button"
             onClick={() => setAlert(null)}
-            className="p-1.5 text-nilami-text/50 hover:text-nilami-text hover:bg-nilami-danger/10 rounded-lg transition-colors cursor-pointer"
+            className="p-1.5 text-nilami-text-muted hover:text-nilami-text hover:bg-nilami-danger/10 rounded-lg transition-colors cursor-pointer"
             title="Dismiss notification"
             aria-label="Dismiss outbid banner"
           >

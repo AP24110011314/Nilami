@@ -75,11 +75,11 @@ export const ForgotPasswordPage: React.FC = () => {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-1.5">
-          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text/60">
+          <label className="text-[11px] font-bold uppercase tracking-wider text-nilami-text-muted">
             Email Address
           </label>
           <div className="relative">
-            <Mail className="w-4 h-4 text-nilami-text/40 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Mail className="w-4 h-4 text-nilami-text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="email"
               required
@@ -101,7 +101,7 @@ export const ForgotPasswordPage: React.FC = () => {
         </button>
       </form>
 
-      <div className="text-center text-xs text-nilami-text/60 pt-2 border-t border-nilami-border/60">
+      <div className="text-center text-xs text-nilami-text-muted pt-2 border-t border-nilami-border/60">
         Remember your password?{' '}
         <Link to="/login" className="font-bold text-nilami-green-dark hover:underline">
           Back to Sign In
