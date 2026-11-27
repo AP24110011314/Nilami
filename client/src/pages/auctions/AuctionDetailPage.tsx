@@ -47,7 +47,7 @@ export const AuctionDetailPage: React.FC = () => {
   }, [id]);
 
   // Realtime Socket.IO synchronization
-  const { isConnected, viewerCount, extensionFlash } = useAuctionSocket(id);
+  const { isConnected, viewerCount, extensionFlash, endingSoonAlert } = useAuctionSocket(id);
 
   // TanStack Query for initial fetch & caching
   const {
@@ -74,8 +74,9 @@ export const AuctionDetailPage: React.FC = () => {
     return undefined;
   }, [auction?.currentPrice]);
 
-  // Authoritative countdown synced with DB clock offset
-  const countdown = useCountdown(auction?.endsAt);
+  // Authoritative countdown synced with DB clock offset (targets startsAt when scheduled)
+  const countdownTarget = auction?.status === 'scheduled' ? auction.startsAt : auction?.endsAt;
+  const countdown = useCountdown(countdownTarget);
 
   if (isLoading) {
     return (
@@ -116,22 +117,43 @@ export const AuctionDetailPage: React.FC = () => {
     getCategoryFallbackImage(auction.category);
 
   const getUrgencyBadge = () => {
-    if (countdown.isEnded || auction.status === 'completed' || auction.status === 'unsold') {
+    if (auction.status === 'cancelled') {
+      return (
+        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-danger-surface text-nilami-danger-dark border border-nilami-danger-border">
+          Cancelled
+        </span>
+      );
+    }
+    if (auction.status === 'scheduled') {
+      return (
+        <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-tan text-nilami-text border border-nilami-border-strong shadow-sm flex items-center gap-1.5">
+          <Clock className="w-3.5 h-3.5 text-nilami-warning-dark" />
+          Starts in {countdown.formatted}
+        </span>
+      );
+    }
+    if (
+      countdown.isEnded ||
+      auction.status === 'completed' ||
+      auction.status === 'unsold' ||
+      auction.status === 'payment_pending' ||
+      auction.status === 'payment_failed'
+    ) {
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-sand text-nilami-text/70 border border-nilami-border/80">
-          Closed
+          {auction.status === 'active' ? 'Closing...' : 'Closed'}
         </span>
       );
     }
     if (countdown.phase === 'red') {
       return (
-        <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-nilami-danger-dark text-white shadow-md animate-pulse flex items-center gap-1.5">
-          <span className="w-2 h-2 rounded-full bg-white animate-ping" />
+        <span className="px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-nilami-danger-dark text-white shadow-md animate-pulse motion-reduce:animate-none flex items-center gap-1.5">
+          <span className="w-2 h-2 rounded-full bg-white animate-ping motion-reduce:animate-none" />
           Final Seconds: {countdown.formatted}
         </span>
       );
     }
-    if (countdown.phase === 'amber') {
+    if (countdown.phase === 'amber' || endingSoonAlert) {
       return (
         <span className="px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-nilami-tan text-nilami-text border border-nilami-border-strong shadow-md flex items-center gap-1.5">
           <Clock className="w-3.5 h-3.5 text-nilami-warning-dark" />
@@ -153,7 +175,7 @@ export const AuctionDetailPage: React.FC = () => {
       {extensionFlash && (
         <div
           role="status"
-          className="bg-nilami-tan text-nilami-text font-bold px-5 py-3.5 rounded-2xl shadow-xl flex items-center justify-center gap-2 animate-bounce border-2 border-nilami-border-strong"
+          className="bg-nilami-tan text-nilami-text font-bold px-5 py-3.5 rounded-2xl shadow-xl flex items-center justify-center gap-2 animate-bounce motion-reduce:animate-none border-2 border-nilami-border-strong"
         >
           <Zap className="w-5 h-5 fill-current text-nilami-warning-dark" />
           <span>Anti-Snipe Protection Triggered! Bidding extended by +30 seconds.</span>
@@ -456,6 +478,36 @@ export const AuctionDetailPage: React.FC = () => {
                   This lot ended without meeting the reserve price or receiving qualifying bids.
                 </p>
               </div>
+            ) : auction.status === 'cancelled' ? (
+              <div className="p-6 rounded-2xl bg-nilami-danger-surface/70 border border-nilami-danger-border text-center space-y-2">
+                <AlertCircle className="w-6 h-6 text-nilami-danger-dark mx-auto" />
+                <h3 className="font-bold text-sm text-nilami-danger-dark">
+                  Auction Cancelled
+                </h3>
+                <p className="text-xs text-nilami-text-secondary">
+                  This lot was cancelled before closing and is no longer accepting bids.
+                </p>
+              </div>
+            ) : auction.status === 'scheduled' && !countdown.isEnded ? (
+              <div className="p-6 rounded-2xl bg-nilami-tan-light border border-nilami-border-strong text-center space-y-2">
+                <Clock className="w-6 h-6 text-nilami-warning-dark mx-auto" />
+                <h3 className="font-bold text-sm text-nilami-text">
+                  Scheduled Lot — Bidding Opens Soon
+                </h3>
+                <p className="text-xs text-nilami-text-secondary">
+                  Starts on {new Date(auction.startsAt).toLocaleString()} ({countdown.formatted} remaining).
+                </p>
+              </div>
+            ) : auction.status === 'active' && countdown.isEnded ? (
+              <div className="p-6 rounded-2xl bg-nilami-sand/40 border border-nilami-border text-center space-y-2">
+                <Loader2 className="w-6 h-6 text-nilami-green-dark animate-spin mx-auto motion-reduce:animate-none" />
+                <h3 className="font-bold text-sm text-nilami-text">
+                  Closing Auction Lot...
+                </h3>
+                <p className="text-xs text-nilami-text-secondary">
+                  Bidding window has ended. Authoritative settlement is finalizing.
+                </p>
+              </div>
             ) : auction.status === 'payment_pending' ||
               auction.status === 'completed' ||
               auction.status === 'payment_failed' ? (
@@ -499,7 +551,10 @@ export const AuctionDetailPage: React.FC = () => {
 
           {/* Seller Card */}
           {auction.seller && (
-            <div className="bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border shadow-sm space-y-3">
+            <Link
+              to={`/users/${auction.seller.id}`}
+              className="block bg-nilami-sand-surface rounded-3xl p-6 border border-nilami-border hover:border-nilami-border-strong shadow-sm space-y-3 transition"
+            >
               <h3 className="text-xs font-bold uppercase tracking-wider text-nilami-text/50">
                 Seller Information
               </h3>
@@ -509,7 +564,7 @@ export const AuctionDetailPage: React.FC = () => {
                     {auction.seller.name.charAt(0).toUpperCase()}
                   </div>
                   <div>
-                    <h4 className="font-display font-bold text-sm text-nilami-text">
+                    <h4 className="font-display font-bold text-sm text-nilami-text hover:text-nilami-green-dark">
                       {auction.seller.name}
                     </h4>
                     <div className="flex items-center gap-1 text-xs text-nilami-warning-dark">
@@ -526,10 +581,10 @@ export const AuctionDetailPage: React.FC = () => {
 
                 <div className="flex items-center gap-1 px-2.5 py-1 rounded-full bg-nilami-sand/50 border border-nilami-border text-nilami-text/80 text-[11px] font-semibold">
                   <Info className="w-3.5 h-3.5 text-nilami-tan-dark" />
-                  <span>Verified</span>
+                  <span>Profile &amp; Reviews</span>
                 </div>
               </div>
-            </div>
+            </Link>
           )}
         </div>
       </div>

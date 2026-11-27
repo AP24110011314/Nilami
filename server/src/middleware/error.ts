@@ -48,6 +48,22 @@ export function errorHandler(
     return;
   }
 
+  // PayloadTooLargeError from body-parser / express.json()
+  if (
+    err &&
+    typeof err === 'object' &&
+    (('status' in err && (err as { status?: number }).status === 413) ||
+      ('type' in err && (err as { type?: string }).type === 'entity.too.large'))
+  ) {
+    res.status(413).json({
+      error: {
+        code: 'PAYLOAD_TOO_LARGE',
+        message: 'Request payload exceeds size limit',
+      },
+    });
+    return;
+  }
+
   const errorMessage = err instanceof Error ? err.message : 'Unknown server error';
   logger.error({ err, url: req.url, method: req.method }, 'Unhandled internal server error');
 

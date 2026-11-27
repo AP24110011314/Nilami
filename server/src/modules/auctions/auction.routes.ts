@@ -13,7 +13,7 @@ import { bidRateLimiter } from '../../middleware/rateLimit.js';
 export const auctionRouter = Router();
 
 auctionRouter.get('/', listAuctions);
-auctionRouter.post('/', requireAuth, requireRole('seller', 'admin'), createAuction);
+auctionRouter.post('/', requireAuth, requireVerified, requireRole('seller', 'admin'), createAuction);
 auctionRouter.get('/:id', getAuction);
 auctionRouter.patch('/:id', requireAuth, updateAuction);
 auctionRouter.post('/:id/cancel', requireAuth, cancelAuction);

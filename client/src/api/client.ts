@@ -531,6 +531,7 @@ export interface AuctionItem {
   bidCount: number;
   startsAt: string;
   endsAt: string;
+  extensionCount?: number;
   status:
     | 'scheduled'
     | 'active'

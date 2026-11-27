@@ -51,13 +51,14 @@ export class PaymentController {
   ): Promise<void> {
     try {
       const auctionId = String(req.params.auctionId);
-      const userId = req.user?.id || '';
+      const userId = req.user!.id;
+      const isAdmin = req.user!.roles.includes('admin');
 
       if (!auctionId || auctionId === 'undefined') {
         throw new BadRequestError('Auction ID is required');
       }
 
-      const result = await PaymentService.getPaymentStatus(auctionId, userId);
+      const result = await PaymentService.getPaymentStatus(auctionId, userId, isAdmin);
       res.status(200).json(result);
     } catch (err) {
       next(err);

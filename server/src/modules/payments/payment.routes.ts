@@ -15,6 +15,7 @@ paymentRouter.post(
 // Poll payment status (for success redirect page)
 paymentRouter.get(
   '/status/:auctionId',
+  requireAuth,
   PaymentController.getPaymentStatus,
 );
 

@@ -3,6 +3,7 @@ import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
 import { Link } from 'react-router';
 import { apiClient, type NotificationItem } from '../../api/client.js';
 import { getSocket } from '../../lib/socket.js';
+import { normalizeNotification, type RawSocketNotification } from './notificationUtils.js';
 
 import { useAuthStore } from '../../store/auth.js';
 
@@ -33,8 +34,12 @@ export const NotificationBell: React.FC = () => {
     void fetchNotifications();
 
     const socket = getSocket();
-    const handleNotification = (notif: NotificationItem) => {
-      setNotifications((prev) => [notif, ...prev]);
+    const handleNotification = (rawNotif: RawSocketNotification) => {
+      const normalizedNotif = normalizeNotification(rawNotif);
+      setNotifications((prev) => {
+        if (prev.some((n) => n.id === normalizedNotif.id)) return prev;
+        return [normalizedNotif, ...prev];
+      });
       setUnreadCount((prev) => prev + 1);
     };
 

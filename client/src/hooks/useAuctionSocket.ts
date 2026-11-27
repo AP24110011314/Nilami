@@ -4,8 +4,8 @@ import { getSocket } from '../lib/socket';
 import { useClockStore } from '../store/clock';
 import type { AuctionItem } from '../api/client';
 
-interface CachedAuctionData {
-  auction?: AuctionItem;
+export interface CachedAuctionData {
+  auction?: AuctionItem & { winnerMasked?: string };
   [key: string]: unknown;
 }
 
@@ -33,18 +33,77 @@ export interface AuctionExtendedEvent {
   serverTime: string;
 }
 
+export interface AuctionEndingEvent {
+  auctionId: string;
+  endsAt: string;
+  secondsLeft: number;
+  serverTime: string;
+}
+
 export interface AuctionEndedEvent {
   auctionId: string;
-  status: 'ended' | 'sold' | 'unsold' | 'cancelled';
+  status: 'ended' | 'sold' | 'unsold' | 'cancelled' | 'payment_pending' | 'completed';
   winnerMasked?: string;
   finalPrice?: number;
   serverTime: string;
+}
+
+export function applyAuctionExtendedToCache(
+  old: CachedAuctionData | undefined,
+  payload: AuctionExtendedEvent,
+): CachedAuctionData | undefined {
+  if (!old) return old;
+  if (old.auction) {
+    return {
+      ...old,
+      auction: {
+        ...old.auction,
+        endsAt: payload.endsAt,
+        extensionCount: payload.extensionCount,
+      },
+    };
+  }
+  return {
+    ...old,
+    endsAt: payload.endsAt,
+    extensionCount: payload.extensionCount,
+  };
+}
+
+export function applyAuctionEndedToCache(
+  old: CachedAuctionData | undefined,
+  payload: AuctionEndedEvent,
+): CachedAuctionData | undefined {
+  if (!old) return old;
+  const mappedStatus: AuctionItem['status'] =
+    payload.status === 'sold' || payload.status === 'ended'
+      ? 'payment_pending'
+      : payload.status;
+
+  if (old.auction) {
+    return {
+      ...old,
+      auction: {
+        ...old.auction,
+        status: mappedStatus,
+        finalPrice: payload.finalPrice ?? old.auction.finalPrice,
+        winnerMasked: payload.winnerMasked ?? old.auction.winnerMasked,
+      },
+    };
+  }
+  return {
+    ...old,
+    status: mappedStatus,
+    finalPrice: payload.finalPrice,
+    winnerMasked: payload.winnerMasked,
+  };
 }
 
 export interface UseAuctionSocketResult {
   isConnected: boolean;
   viewerCount: number;
   extensionFlash: boolean;
+  endingSoonAlert: boolean;
 }
 
 export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocketResult {
@@ -54,6 +113,7 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
   const [isConnected, setIsConnected] = useState(false);
   const [viewerCount, setViewerCount] = useState(1);
   const [extensionFlash, setExtensionFlash] = useState(false);
+  const [endingSoonAlert, setEndingSoonAlert] = useState(false);
   const extensionTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const joinAuctionRoom = useCallback(() => {
@@ -90,7 +150,6 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
       }) => {
         const rtt = Math.round(performance.now() - t0);
         if (res?.ok && res.snapshot) {
-          // Patch auction cache
           queryClient.setQueryData(
             ['auction', auctionId],
             (old: CachedAuctionData | undefined) => {
@@ -111,7 +170,6 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
             },
           );
 
-          // Patch bids cache
           queryClient.setQueryData(['auction-bids', auctionId], res.snapshot.bids);
 
           if (typeof res.snapshot.viewerCount === 'number') {
@@ -144,14 +202,13 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
     const onBidUpdated = (payload: BidUpdatedEvent) => {
       if (payload.auctionId !== auctionId) return;
 
-      // Drop stale events based on bidCount
       queryClient.setQueryData(
         ['auction', auctionId],
         (old: CachedAuctionData | undefined) => {
           if (!old) return old;
           const currentAuction = (old.auction || old) as unknown as AuctionItem;
           if (typeof currentAuction.bidCount === 'number' && currentAuction.bidCount >= payload.bidCount) {
-            return old; // ignore stale update
+            return old;
           }
           const updatedAuction = {
             ...currentAuction,
@@ -165,7 +222,6 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
         },
       );
 
-      // Prepend to bids cache
       queryClient.setQueryData(
         ['auction-bids', auctionId],
         (oldBids: Array<{ id: string }> = []) => {
@@ -194,14 +250,7 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
 
       queryClient.setQueryData(
         ['auction', auctionId],
-        (old: Record<string, unknown> | undefined) => {
-          if (!old) return old;
-          return {
-            ...old,
-            endsAt: payload.endsAt,
-            extensionCount: payload.extensionCount,
-          };
-        },
+        (old: CachedAuctionData | undefined) => applyAuctionExtendedToCache(old, payload),
       );
 
       setExtensionFlash(true);
@@ -215,21 +264,24 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
       }
     };
 
+    const onAuctionEnding = (payload: AuctionEndingEvent) => {
+      if (payload.auctionId !== auctionId) return;
+      setEndingSoonAlert(true);
+      if (payload.serverTime) {
+        syncTime(payload.serverTime);
+      }
+    };
+
     const onAuctionEnded = (payload: AuctionEndedEvent) => {
       if (payload.auctionId !== auctionId) return;
 
       queryClient.setQueryData(
         ['auction', auctionId],
-        (old: Record<string, unknown> | undefined) => {
-          if (!old) return old;
-          return {
-            ...old,
-            status: payload.status,
-            finalPrice: payload.finalPrice,
-            winnerMasked: payload.winnerMasked,
-          };
-        },
+        (old: CachedAuctionData | undefined) => applyAuctionEndedToCache(old, payload),
       );
+
+      // Refetch full auction object so winnerId & payment state update cleanly for winner/seller UI
+      void queryClient.invalidateQueries({ queryKey: ['auction', auctionId] });
     };
 
     const onViewerCount = (payload: { auctionId: string; count: number }) => {
@@ -238,22 +290,26 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
       }
     };
 
-    const onVisibilityChange = () => {
-      if (!document.hidden && socket.connected) {
+    const handleResume = () => {
+      if (typeof document !== 'undefined' && document.hidden) return;
+      if (socket.connected) {
         joinAuctionRoom();
+        void queryClient.invalidateQueries({ queryKey: ['auction', auctionId] });
+      } else {
+        socket.connect();
       }
     };
 
-    // Attach socket listeners
     socket.on('connect', onConnect);
     socket.on('disconnect', onDisconnect);
     socket.on('bid-updated', onBidUpdated);
     socket.on('auction-extended', onAuctionExtended);
+    socket.on('auction-ending', onAuctionEnding);
     socket.on('auction-ended', onAuctionEnded);
     socket.on('viewer-count', onViewerCount);
-    document.addEventListener('visibilitychange', onVisibilityChange);
+    document.addEventListener('visibilitychange', handleResume);
+    window.addEventListener('online', handleResume);
 
-    // Initial join
     if (socket.connected) {
       joinAuctionRoom();
     }
@@ -265,9 +321,11 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
       socket.off('disconnect', onDisconnect);
       socket.off('bid-updated', onBidUpdated);
       socket.off('auction-extended', onAuctionExtended);
+      socket.off('auction-ending', onAuctionEnding);
       socket.off('auction-ended', onAuctionEnded);
       socket.off('viewer-count', onViewerCount);
-      document.removeEventListener('visibilitychange', onVisibilityChange);
+      document.removeEventListener('visibilitychange', handleResume);
+      window.removeEventListener('online', handleResume);
     };
   }, [auctionId, joinAuctionRoom, queryClient, syncTime]);
 
@@ -275,6 +333,6 @@ export function useAuctionSocket(auctionId: string | undefined): UseAuctionSocke
     isConnected,
     viewerCount,
     extensionFlash,
+    endingSoonAlert,
   };
 }
-

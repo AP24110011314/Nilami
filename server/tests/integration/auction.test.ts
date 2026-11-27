@@ -191,4 +191,46 @@ describe('Phase 2 — Auction Management Integration Suite', () => {
     expect(cancelRes.status).toBe(409);
     expect(cancelRes.body.error.code).toBe('AUCTION_HAS_BIDS');
   });
+
+  it('FR-A3: unverified seller cannot upload images or create auctions', async () => {
+    const unverifiedSeller = (await User.create({
+      name: 'Unverified Seller',
+      email: 'unverifiedseller@auction.test.nilami.local',
+      passwordHash: 'dummy',
+      roles: ['seller', 'buyer'],
+      status: 'active',
+      emailVerifiedAt: null,
+    })) as import('../../src/modules/users/user.model.js').UserDocument;
+    const unverifiedToken = generateAccessToken(unverifiedSeller);
+
+    const tinyPng = await sharp({
+      create: { width: 10, height: 10, channels: 3, background: { r: 10, g: 10, b: 10 } },
+    })
+      .png()
+      .toBuffer();
+
+    const uploadRes = await request(app)
+      .post('/api/uploads/images')
+      .set('Authorization', `Bearer ${unverifiedToken}`)
+      .attach('images', tinyPng, 'tiny.png');
+    expect(uploadRes.status).toBe(403);
+    expect(uploadRes.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+
+    const createRes = await request(app)
+      .post('/api/auctions')
+      .set('Authorization', `Bearer ${unverifiedToken}`)
+      .send({
+        title: 'Test Auction — Unverified Seller Lot',
+        description: 'Should fail because email is not verified.',
+        category: 'electronics',
+        condition: 'new',
+        images: [{ url: '/uploads/dummy.webp' }],
+        startingPrice: 10000,
+        minIncrement: 1000,
+        startsAt: new Date(Date.now() + 60000).toISOString(),
+        endsAt: new Date(Date.now() + 3600000).toISOString(),
+      });
+    expect(createRes.status).toBe(403);
+    expect(createRes.body.error.code).toBe('EMAIL_NOT_VERIFIED');
+  });
 });

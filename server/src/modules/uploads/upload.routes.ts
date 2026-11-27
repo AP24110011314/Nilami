@@ -1,7 +1,7 @@
 import { Router, type Request, type Response, type NextFunction } from 'express';
 import multer, { MulterError } from 'multer';
 import { uploadImages } from './upload.controller.js';
-import { requireAuth, requireRole } from '../../middleware/auth.js';
+import { requireAuth, requireRole, requireVerified } from '../../middleware/auth.js';
 import { BadRequestError } from '../../lib/errors.js';
 
 export const uploadRouter = Router();
@@ -48,6 +48,7 @@ function handleUploadMiddleware(req: Request, res: Response, next: NextFunction)
 uploadRouter.post(
   '/images',
   requireAuth,
+  requireVerified,
   requireRole('seller', 'admin'),
   handleUploadMiddleware,
   uploadImages,

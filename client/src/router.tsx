@@ -18,6 +18,9 @@ const VerifyEmailPage = lazy(() => import('./pages/auth/VerifyEmailPage.js').the
 const ForgotPasswordPage = lazy(() => import('./pages/auth/ForgotPasswordPage.js').then((m) => ({ default: m.ForgotPasswordPage })));
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage.js').then((m) => ({ default: m.ResetPasswordPage })));
 const DashboardPage = lazy(() => import('./pages/dashboard/DashboardPage.js').then((m) => ({ default: m.DashboardPage })));
+const NotificationsPage = lazy(() => import('./pages/dashboard/NotificationsPage.js').then((m) => ({ default: m.NotificationsPage })));
+const SellerOverviewPage = lazy(() => import('./pages/seller/SellerOverviewPage.js').then((m) => ({ default: m.SellerOverviewPage })));
+const SellerProfilePage = lazy(() => import('./pages/users/SellerProfilePage.js').then((m) => ({ default: m.SellerProfilePage })));
 const PaymentSuccessPage = lazy(() => import('./pages/payments/PaymentSuccessPage.js').then((m) => ({ default: m.PaymentSuccessPage })));
 const PaymentSettingsPage = lazy(() => import('./pages/settings/PaymentSettingsPage.js').then((m) => ({ default: m.PaymentSettingsPage })));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage.js').then((m) => ({ default: m.AdminPage })));
@@ -36,6 +39,10 @@ export const AppRouter: React.FC = () => {
 
   useEffect(() => {
     const initializeAuth = async () => {
+      if (!document.cookie.includes('nilami_session=1')) {
+        setInitialized(true);
+        return;
+      }
       try {
         const refreshData = await apiClient.refresh();
         const meData = await apiClient.request<{ user: import('./store/auth.js').User }>('/users/me', {
@@ -87,6 +94,23 @@ export const AppRouter: React.FC = () => {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/dashboard/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/seller"
+              element={
+                <ProtectedRoute requiredRole="seller">
+                  <SellerOverviewPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/users/:id" element={<SellerProfilePage />} />
             <Route path="/payments/success" element={<PaymentSuccessPage />} />
             <Route
               path="/settings/payments"

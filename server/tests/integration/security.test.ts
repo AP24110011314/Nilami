@@ -117,4 +117,16 @@ describe('Phase 9 — Security Checklist & Hardening Suite', () => {
 
     expect(res.status).toBe(403);
   });
+
+  it('Rejects oversized JSON payloads with 413 PAYLOAD_TOO_LARGE', async () => {
+    const oversizedPayload = { title: 'A'.repeat(200 * 1024) };
+
+    const res = await request(app)
+      .post('/api/auctions')
+      .set('Authorization', `Bearer ${sellerToken}`)
+      .send(oversizedPayload);
+
+    expect(res.status).toBe(413);
+    expect(res.body.error.code).toBe('PAYLOAD_TOO_LARGE');
+  });
 });

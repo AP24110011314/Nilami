@@ -3,9 +3,11 @@ import { useSearchParams, Link } from 'react-router';
 import { apiClient } from '../../api/client.js';
 import { PAYMENT_PROVIDER } from '../../lib/env.js';
 import { formatINR } from '../../lib/money.js';
+import { useAuthStore } from '../../store/auth.js';
 import { CheckCircle2, Loader2, ArrowRight, ShieldCheck, AlertCircle } from 'lucide-react';
 
 export const PaymentSuccessPage: React.FC = () => {
+  const { user, isInitialized } = useAuthStore();
   const [searchParams] = useSearchParams();
   const auctionId = searchParams.get('auction') || '';
   const isMock = searchParams.get('mock') === 'true';
@@ -27,7 +29,7 @@ export const PaymentSuccessPage: React.FC = () => {
   const verifiedRazorpayRef = useRef(false);
 
   const checkStatus = useCallback(async () => {
-    if (!auctionId) return;
+    if (!auctionId || !isInitialized || !user) return;
     try {
       const res = await apiClient.getPaymentStatus(auctionId);
       setPaymentStatus(res.status);
@@ -39,10 +41,16 @@ export const PaymentSuccessPage: React.FC = () => {
     } finally {
       setLoading(false);
     }
-  }, [auctionId]);
+  }, [auctionId, isInitialized, user]);
 
   useEffect(() => {
-    if (auctionId && rzpPaymentId && rzpSignature && !verifiedRazorpayRef.current) {
+    if (isInitialized && !user) {
+      setLoading(false);
+    }
+  }, [isInitialized, user]);
+
+  useEffect(() => {
+    if (auctionId && isInitialized && user && rzpPaymentId && rzpSignature && !verifiedRazorpayRef.current) {
       verifiedRazorpayRef.current = true;
       void apiClient
         .verifyRazorpayPayment(auctionId, {
@@ -85,6 +93,27 @@ export const PaymentSuccessPage: React.FC = () => {
       setCompletingMock(false);
     }
   };
+
+  if (isInitialized && !user) {
+    return (
+      <div className="max-w-md mx-auto my-16 p-8 bg-nilami-sand-surface rounded-3xl border border-nilami-border text-center space-y-4">
+        <ShieldCheck className="w-10 h-10 text-nilami-green-dark mx-auto" />
+        <h2 className="font-display font-black text-xl text-nilami-text">
+          Sign In Required
+        </h2>
+        <p className="text-xs text-nilami-text-muted">
+          Please sign in as the winning bidder to verify and view your payment status.
+        </p>
+        <Link
+          to="/login"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-xs transition"
+        >
+          <span>Sign In</span>
+          <ArrowRight className="w-4 h-4" />
+        </Link>
+      </div>
+    );
+  }
 
   if (!auctionId) {
     return (

@@ -507,7 +507,7 @@ export async function runSeed(reset = false) {
     // 9. FRAUD FLAGS FOR ADMIN QUEUE
     // ==========================================
     logger.info('Generating fraud detection queue flags...');
-    const suspiciousBuyer = buyers[0]!;
+    const suspiciousBuyer = buyers[37] || buyers[buyers.length - 1]!;
     const fraudFlagsData: Partial<IFraudFlag>[] = [
       {
         type: 'BID_BURST',
@@ -521,7 +521,7 @@ export async function runSeed(reset = false) {
       {
         type: 'SELLER_LINKED_BIDDER',
         score: 94,
-        subjectUserId: buyers[1]!._id,
+        subjectUserId: (buyers[38] || buyers[buyers.length - 2]!)._id,
         auctionId: sampleAuction._id,
         bidIds: [],
         evidence: { sellerId: sellers[0]!._id.toString(), sharedIpSubnet: '203.0.113.0/24', accountCreationDeltaDays: 2 },
@@ -530,7 +530,7 @@ export async function runSeed(reset = false) {
       {
         type: 'SHILL_PATTERN',
         score: 79,
-        subjectUserId: buyers[2]!._id,
+        subjectUserId: (buyers[39] || buyers[buyers.length - 3]!)._id,
         auctionId: sampleAuction._id,
         bidIds: [],
         evidence: { outbidReboundTimeSeconds: 4, sellerListingOverlapPercent: 92 },

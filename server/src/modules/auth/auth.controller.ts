@@ -11,6 +11,7 @@ import { env } from '../../config/env.js';
 import { UnauthorizedError } from '../../lib/errors.js';
 
 const REFRESH_COOKIE_NAME = 'rt';
+const SESSION_HINT_COOKIE = 'nilami_session';
 
 function setRefreshCookie(res: Response, token: string): void {
   const isProd = env.NODE_ENV === 'production';
@@ -19,6 +20,14 @@ function setRefreshCookie(res: Response, token: string): void {
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
     path: '/api/auth',
+    maxAge: env.REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000,
+  });
+  // Non-sensitive session hint cookie so client boot skips blind /refresh 401 when signed out
+  res.cookie(SESSION_HINT_COOKIE, '1', {
+    httpOnly: false,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
     maxAge: env.REFRESH_TTL_DAYS * 24 * 60 * 60 * 1000,
   });
 }
@@ -30,6 +39,12 @@ function clearRefreshCookie(res: Response): void {
     secure: isProd,
     sameSite: isProd ? 'none' : 'lax',
     path: '/api/auth',
+  });
+  res.clearCookie(SESSION_HINT_COOKIE, {
+    httpOnly: false,
+    secure: isProd,
+    sameSite: isProd ? 'none' : 'lax',
+    path: '/',
   });
 }
 

@@ -387,5 +387,25 @@ describe('Phase 6 — Payments Integration Suite (T16–T21)', () => {
     listSpy.mockRestore();
     createSessionSpy.mockRestore();
   });
+
+  it('T26: GET /api/payments/status/:auctionId enforces auth and winner/seller/admin ownership', async () => {
+    const { auction } = await createWonAuction(350000);
+    const auctionId = auction._id.toString();
+
+    const unauthRes = await request(app).get(`/api/payments/status/${auctionId}`);
+    expect(unauthRes.status).toBe(401);
+
+    const otherBuyerRes = await request(app)
+      .get(`/api/payments/status/${auctionId}`)
+      .set('Authorization', `Bearer ${buyer2Token}`);
+    expect(otherBuyerRes.status).toBe(403);
+
+    const winnerRes = await request(app)
+      .get(`/api/payments/status/${auctionId}`)
+      .set('Authorization', `Bearer ${buyer1Token}`);
+    expect(winnerRes.status).toBe(200);
+    expect(winnerRes.body.amount).toBe(350000);
+    expect(winnerRes.body.isWinner).toBe(true);
+  });
 });
 

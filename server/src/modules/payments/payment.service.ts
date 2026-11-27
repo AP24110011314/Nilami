@@ -91,6 +91,7 @@ export class PaymentService {
   public static async getPaymentStatus(
     auctionId: string,
     userId: string,
+    isAdmin = false,
   ): Promise<{
     status: string;
     amount: number;
@@ -104,12 +105,16 @@ export class PaymentService {
       throw new NotFoundError('Auction not found');
     }
 
+    const isWinner = Boolean(auction.winnerId && auction.winnerId.toString() === userId);
+    const isSeller = auction.sellerId.toString() === userId;
+    if (!isWinner && !isSeller && !isAdmin) {
+      throw new ForbiddenError('Only the winner, seller, or admin can view payment status');
+    }
+
     const payment = await Payment.findOne({ auctionId: auction._id });
     if (!payment) {
       throw new NotFoundError('Payment not found');
     }
-
-    const isWinner = Boolean(auction.winnerId && auction.winnerId.toString() === userId);
 
     return {
       status: payment.status,
