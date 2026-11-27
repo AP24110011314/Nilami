@@ -9,6 +9,13 @@ import type {
   SetupSessionResult,
 } from './payment-provider.interface.js';
 
+interface RazorpayOrderResponse {
+  id: string;
+  amount: number;
+  currency: string;
+  status: string;
+}
+
 interface RazorpayPaymentLinkResponse {
   id: string;
   short_url: string;
@@ -20,7 +27,7 @@ export function getRazorpayCredentials(): {
   keySecret: string;
   webhookSecret: string;
 } {
-  const keyId = env.RAZORPAY_KEY_ID.trim();
+  const keyId = (env.RAZORPAY_KEY_ID || env.VITE_RAZORPAY_KEY_ID).trim();
   const keySecret = (
     env.RAZORPAY_KEY_SECRET ||
     (env.PAYMENT_PROVIDER === 'razorpay' ? env.STRIPE_SECRET_KEY : '')
@@ -52,21 +59,88 @@ export class RazorpayPaymentProvider implements IPaymentProvider {
   ): Promise<CheckoutSessionResult> {
     const { keyId, keySecret } = getRazorpayCredentials();
 
-    if (!keyId || !keySecret || keyId === 'rzp_test_xxx') {
+    const isPlaceholderKeyId =
+      !keyId || keyId === 'rzp_test_xxx' || keyId === 'rzp_test_xxxxxxxxxxxxx';
+
+    if (isPlaceholderKeyId || !keySecret) {
       if (env.NODE_ENV === 'production') {
         throw new Error('Razorpay payment provider requires RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET');
       }
       logger.warn(
-        { paymentId: params.paymentId },
-        'RAZORPAY_KEY_ID is not configured; falling back to sandbox payment confirmation flow in non-production',
+        { paymentId: params.paymentId, hasKeyId: !isPlaceholderKeyId, hasKeySecret: Boolean(keySecret) },
+        'RAZORPAY_KEY_ID or RAZORPAY_KEY_SECRET is not configured; falling back to sandbox payment confirmation flow in non-production',
       );
       return {
         sessionId: `rzp_sandbox_${params.paymentId}_${Date.now()}`,
         checkoutUrl: `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}&provider=razorpay&mock=true`,
+        provider: 'razorpay',
+        mode: 'mock',
+        sandboxReason: isPlaceholderKeyId
+          ? 'RAZORPAY_KEY_ID is not set in .env'
+          : 'RAZORPAY_KEY_SECRET is not set in .env',
       };
     }
 
     const auth = Buffer.from(`${keyId}:${keySecret}`).toString('base64');
+    const currency = (env.CURRENCY || 'INR').toUpperCase();
+    const receipt = `nilami_${params.paymentId}_${params.attemptsCount}`.slice(0, 40);
+    const notes = {
+      auctionId: params.auctionId,
+      paymentId: params.paymentId,
+      buyerId: params.buyerId,
+    };
+
+    // Prefer Razorpay Orders + Standard Checkout modal for embedded UPI/Card/Netbanking flow
+    try {
+      const orderResponse = await fetch('https://api.razorpay.com/v1/orders', {
+        method: 'POST',
+        headers: {
+          Authorization: `Basic ${auth}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: params.amount, // integer paise
+          currency,
+          receipt,
+          notes,
+        }),
+      });
+
+      if (orderResponse.ok) {
+        const orderData = (await orderResponse.json()) as RazorpayOrderResponse;
+        return {
+          sessionId: orderData.id,
+          checkoutUrl: `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}&provider=razorpay`,
+          provider: 'razorpay',
+          mode: 'razorpay_order',
+          razorpay: {
+            keyId,
+            orderId: orderData.id,
+            amount: orderData.amount ?? params.amount,
+            currency: orderData.currency || currency,
+            name: 'Nilami Live Auctions',
+            description: `Winning Lot: ${params.title}`.slice(0, 255),
+            prefill: {
+              name: params.buyerName || 'Nilami Buyer',
+              email: params.buyerEmail,
+            },
+            notes,
+          },
+        };
+      }
+
+      const orderErrorText = await orderResponse.text();
+      logger.warn(
+        { status: orderResponse.status, body: orderErrorText.slice(0, 300), paymentId: params.paymentId },
+        'Razorpay order creation returned non-2xx; trying Payment Links fallback',
+      );
+    } catch (err) {
+      logger.warn(
+        { err, paymentId: params.paymentId },
+        'Razorpay order creation request threw; trying Payment Links fallback',
+      );
+    }
+
     const response = await fetch('https://api.razorpay.com/v1/payment_links', {
       method: 'POST',
       headers: {
@@ -75,7 +149,7 @@ export class RazorpayPaymentProvider implements IPaymentProvider {
       },
       body: JSON.stringify({
         amount: params.amount, // integer paise
-        currency: env.CURRENCY || 'INR',
+        currency,
         description: `Nilami Auction Lot: ${params.title}`,
         reference_id: `${params.paymentId}_${params.attemptsCount}`,
         customer: {
@@ -86,11 +160,7 @@ export class RazorpayPaymentProvider implements IPaymentProvider {
           sms: false,
           email: false,
         },
-        notes: {
-          auctionId: params.auctionId,
-          paymentId: params.paymentId,
-          buyerId: params.buyerId,
-        },
+        notes,
         callback_url: `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}&provider=razorpay`,
         callback_method: 'get',
       }),
@@ -106,6 +176,9 @@ export class RazorpayPaymentProvider implements IPaymentProvider {
         return {
           sessionId: `rzp_fallback_${params.paymentId}_${Date.now()}`,
           checkoutUrl: `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}&provider=razorpay&mock=true`,
+          provider: 'razorpay',
+          mode: 'mock',
+          sandboxReason: `Razorpay API returned HTTP ${response.status}; verify RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env`,
         };
       }
       throw new Error(`Razorpay checkout failed (${response.status})`);
@@ -117,6 +190,8 @@ export class RazorpayPaymentProvider implements IPaymentProvider {
       checkoutUrl:
         data.short_url ||
         `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}&provider=razorpay`,
+      provider: 'razorpay',
+      mode: 'razorpay_link',
     };
   }
 
@@ -129,4 +204,3 @@ export class RazorpayPaymentProvider implements IPaymentProvider {
     };
   }
 }
-

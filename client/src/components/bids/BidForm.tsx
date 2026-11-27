@@ -104,13 +104,16 @@ export const BidForm: React.FC<BidFormProps> = ({
 
   if (isHighestBidder) {
     return (
-      <div className="p-4 rounded-2xl bg-nilami-green-subtle border border-nilami-border-strong text-nilami-green-dark space-y-1.5 text-center">
+      <div className="p-4 rounded-2xl bg-nilami-green-subtle border border-nilami-border-strong text-nilami-green-dark space-y-2 text-center">
         <div className="flex items-center justify-center gap-1.5 font-bold text-xs uppercase tracking-wider">
           <CheckCircle2 className="w-4 h-4 text-nilami-green-dark" />
           <span>You are currently the highest bidder</span>
         </div>
         <p className="text-xs opacity-90">
           Your bid of <strong className="font-bold">{formatINR(auction.currentPrice)}</strong> leads this auction.
+        </p>
+        <p className="text-[11px] leading-relaxed text-nilami-text-secondary bg-nilami-ivory/80 border border-nilami-border/80 rounded-xl px-3 py-2">
+          Payment unlocks once the timer closes and you win. A <strong>Proceed to Pay Now</strong> button will appear right here and under <strong>Dashboard → My Wins</strong>.
         </p>
       </div>
     );

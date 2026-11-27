@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useAuthStore } from '../../store/auth.js';
 import { apiClient, ApiError, type AuctionItem } from '../../api/client.js';
 import { formatINR } from '../../lib/money.js';
 import { getCategoryFallbackImage, resolveImageUrl } from '../../lib/media.js';
+import { startAuctionCheckout } from '../../lib/razorpay.js';
 import {
   CheckCircle2,
   AlertTriangle,
@@ -47,7 +48,9 @@ interface MyWatchItem {
 
 export const DashboardPage: React.FC = () => {
   const { user, setUser } = useAuthStore();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+  const [payingAuctionId, setPayingAuctionId] = useState<string | null>(null);
   const initialTabParam = searchParams.get('tab');
   const validTab = (t: string | null): 'overview' | 'bids' | 'wins' | 'watchlist' | 'analytics' =>
     t === 'bids' || t === 'wins' || t === 'watchlist' || t === 'analytics' ? t : 'overview';
@@ -410,13 +413,34 @@ export const DashboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <Link
-                    to={`/auctions/${auction.id}`}
-                    className="w-full sm:w-auto justify-center flex items-center gap-1 text-xs font-bold px-4 py-2 sm:py-1.5 rounded-xl bg-nilami-sand text-nilami-text hover:bg-nilami-sand/80 transition"
-                  >
-                    <span>View Auction</span>
-                    <ArrowUpRight className="w-3.5 h-3.5 text-nilami-tan-dark" />
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                    {auction.status === 'payment_pending' && leading && (
+                      <button
+                        type="button"
+                        disabled={payingAuctionId === auction.id}
+                        onClick={() => {
+                          setError(null);
+                          setPayingAuctionId(auction.id);
+                          void startAuctionCheckout(auction.id, {
+                            onSuccessPath: (path) => navigate(path),
+                            onError: (msg) => setError(msg),
+                            onSettled: () => setPayingAuctionId(null),
+                          });
+                        }}
+                        className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 px-4 py-2 sm:py-1.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed disabled:opacity-60 text-white text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+                      >
+                        <CreditCard className="w-3.5 h-3.5 text-nilami-sand" />
+                        <span>{payingAuctionId === auction.id ? 'Opening...' : 'Pay Now'}</span>
+                      </button>
+                    )}
+                    <Link
+                      to={`/auctions/${auction.id}`}
+                      className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 flex items-center gap-1 text-xs font-bold px-4 py-2 sm:py-1.5 rounded-xl bg-nilami-sand text-nilami-text hover:bg-nilami-sand/80 transition"
+                    >
+                      <span>View Auction</span>
+                      <ArrowUpRight className="w-3.5 h-3.5 text-nilami-tan-dark" />
+                    </Link>
+                  </div>
                 </div>
               ))}
             </div>
@@ -479,21 +503,24 @@ export const DashboardPage: React.FC = () => {
                     {auction.status === 'payment_pending' && (
                       <button
                         type="button"
-                        onClick={async () => {
+                        disabled={payingAuctionId === auction.id}
+                        onClick={() => {
                           setError(null);
-                          try {
-                            const res = await apiClient.createCheckoutSession(auction.id);
-                            if (res.checkoutUrl) {
-                              window.location.href = res.checkoutUrl;
-                            }
-                          } catch {
-                            setError('Failed to initiate checkout. Please try again.');
-                          }
+                          setPayingAuctionId(auction.id);
+                          void startAuctionCheckout(auction.id, {
+                            onSuccessPath: (path) => navigate(path),
+                            onError: (msg) => setError(msg),
+                            onSettled: () => setPayingAuctionId(null),
+                          });
                         }}
-                        className="w-full sm:w-auto justify-center px-4 py-2.5 sm:py-2 bg-nilami-green-dark hover:bg-nilami-green-pressed text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5"
+                        className="w-full sm:w-auto justify-center min-h-[44px] sm:min-h-0 px-4 py-2.5 sm:py-2 bg-nilami-green-dark hover:bg-nilami-green-pressed disabled:opacity-60 text-white text-xs font-bold rounded-xl shadow-sm transition cursor-pointer flex items-center gap-1.5"
                       >
                         <CreditCard className="w-3.5 h-3.5 text-nilami-sand" />
-                        <span>Pay Now ({formatINR(finalPrice)})</span>
+                        <span>
+                          {payingAuctionId === auction.id
+                            ? 'Opening Razorpay...'
+                            : `Pay Now (${formatINR(finalPrice)})`}
+                        </span>
                       </button>
                     )}
 

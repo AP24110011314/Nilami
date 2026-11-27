@@ -28,7 +28,23 @@ export class PaymentService {
   public static async createCheckoutSession(
     userId: string,
     auctionId: string,
-  ): Promise<{ checkoutUrl: string; sessionId: string }> {
+  ): Promise<{
+    checkoutUrl: string;
+    sessionId: string;
+    provider?: 'stripe' | 'razorpay' | 'mock';
+    mode?: 'razorpay_order' | 'razorpay_link' | 'stripe_checkout' | 'mock';
+    razorpay?: {
+      keyId: string;
+      orderId: string;
+      amount: number;
+      currency: string;
+      name: string;
+      description: string;
+      prefill: { name: string; email: string };
+      notes: Record<string, string>;
+    };
+    sandboxReason?: string;
+  }> {
     const auction = await Auction.findById(auctionId);
     if (!auction) {
       throw new NotFoundError('Auction not found');

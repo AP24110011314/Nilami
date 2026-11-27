@@ -1,9 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link } from 'react-router';
+import { useParams, useNavigate, Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { apiClient, ApiError } from '../../api/client.js';
 import { formatINR } from '../../lib/money.js';
 import { getCategoryFallbackImage, resolveImageUrl } from '../../lib/media.js';
+import { startAuctionCheckout } from '../../lib/razorpay.js';
 import { getSocket } from '../../lib/socket.js';
 import { useAuthStore } from '../../store/auth.js';
 import { useAuctionSocket } from '../../hooks/useAuctionSocket.js';
@@ -32,10 +33,13 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  CreditCard,
+  CheckCircle2,
 } from 'lucide-react';
 
 export const AuctionDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
+  const navigate = useNavigate();
   const { user } = useAuthStore();
   const [selectedImage, setSelectedImage] = useState<string>('');
   const [activeSlideIndex, setActiveSlideIndex] = useState<number>(0);
@@ -45,6 +49,7 @@ export const AuctionDetailPage: React.FC = () => {
   const [isOnline, setIsOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
   const [priceFlash, setPriceFlash] = useState(false);
   const [checkoutError, setCheckoutError] = useState<string | null>(null);
+  const [checkingOut, setCheckingOut] = useState(false);
   const galleryRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -73,6 +78,7 @@ export const AuctionDetailPage: React.FC = () => {
     data,
     isLoading,
     error: queryError,
+    refetch,
   } = useQuery({
     queryKey: ['auction', id],
     queryFn: () => apiClient.getAuction(id!),
@@ -96,6 +102,17 @@ export const AuctionDetailPage: React.FC = () => {
   // Authoritative countdown synced with DB clock offset (targets startsAt when scheduled)
   const countdownTarget = auction?.status === 'scheduled' ? auction.startsAt : auction?.endsAt;
   const countdown = useCountdown(countdownTarget);
+
+  // Poll briefly once countdown hits zero so winner sees Pay Now immediately after close
+  useEffect(() => {
+    if (!auction || auction.status !== 'active' || !countdown.isEnded) {
+      return undefined;
+    }
+    const interval = setInterval(() => {
+      void refetch();
+    }, 2000);
+    return () => clearInterval(interval);
+  }, [auction, countdown.isEnded, refetch]);
 
   if (isLoading) {
     return (
@@ -555,7 +572,7 @@ export const AuctionDetailPage: React.FC = () => {
 
             {/* Bidding Actions / Win Banner / Closed State */}
             {user &&
-            (auction.status === 'payment_pending' || auction.status === 'completed') &&
+            auction.status === 'payment_pending' &&
             auction.winnerId === user.id ? (
               <div className="p-6 rounded-2xl bg-nilami-green-subtle/90 border-2 border-nilami-green/50 text-nilami-green-dark space-y-3 shadow-md">
                 <div className="flex items-center gap-2 font-display font-black text-base">
@@ -576,21 +593,59 @@ export const AuctionDetailPage: React.FC = () => {
                 )}
                 <button
                   type="button"
-                  onClick={async () => {
+                  disabled={checkingOut}
+                  onClick={() => {
                     setCheckoutError(null);
-                    try {
-                      const res = await apiClient.createCheckoutSession(auction.id);
-                      if (res.checkoutUrl) {
-                        window.location.href = res.checkoutUrl;
-                      }
-                    } catch {
-                      setCheckoutError('Failed to initiate checkout. Please try again.');
-                    }
+                    setCheckingOut(true);
+                    void startAuctionCheckout(auction.id, {
+                      onSuccessPath: (path) => navigate(path),
+                      onError: (msg) => setCheckoutError(msg),
+                      onSettled: () => setCheckingOut(false),
+                    });
                   }}
-                  className="block w-full py-3.5 px-4 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-xs text-center shadow-md transition cursor-pointer"
+                  className="flex items-center justify-center gap-2 w-full min-h-[44px] py-3.5 px-4 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed disabled:opacity-60 text-white font-bold text-xs text-center shadow-md transition cursor-pointer"
                 >
-                  Proceed to Pay Now ({formatINR(auction.finalPrice || auction.currentPrice)})
+                  {checkingOut ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <CreditCard className="w-4 h-4 text-nilami-sand" />
+                  )}
+                  <span>
+                    {checkingOut
+                      ? 'Opening Razorpay Checkout...'
+                      : `Proceed to Pay Now (${formatINR(auction.finalPrice || auction.currentPrice)})`}
+                  </span>
                 </button>
+              </div>
+            ) : user &&
+              auction.status === 'completed' &&
+              auction.winnerId === user.id ? (
+              <div className="p-6 rounded-2xl bg-nilami-green-subtle/90 border-2 border-nilami-green/50 text-nilami-green-dark space-y-3 shadow-md">
+                <div className="flex items-center gap-2 font-display font-black text-base">
+                  <CheckCircle2 className="w-5 h-5 text-nilami-green-dark" />
+                  <span>Payment Completed — Lot Secured</span>
+                </div>
+                <p className="text-xs leading-relaxed opacity-90">
+                  Your payment of{' '}
+                  <strong className="font-bold">
+                    {formatINR(auction.finalPrice || auction.currentPrice)}
+                  </strong>{' '}
+                  is verified. Check your dashboard to track dispatch or review the seller.
+                </p>
+                <div className="grid grid-cols-2 gap-2 pt-1">
+                  <Link
+                    to={`/payments/success?auction=${auction.id}`}
+                    className="flex items-center justify-center min-h-[44px] py-2.5 px-3 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white font-bold text-xs text-center transition"
+                  >
+                    View Receipt
+                  </Link>
+                  <Link
+                    to="/dashboard?tab=wins"
+                    className="flex items-center justify-center min-h-[44px] py-2.5 px-3 rounded-xl bg-nilami-ivory border border-nilami-border-strong text-nilami-text font-bold text-xs text-center transition"
+                  >
+                    My Wins
+                  </Link>
+                </div>
               </div>
             ) : auction.status === 'unsold' ? (
               <div className="p-6 rounded-2xl bg-nilami-sand/40 border border-nilami-border text-center space-y-2">
@@ -739,6 +794,43 @@ export const AuctionDetailPage: React.FC = () => {
         </div>
       )}
 
+      {/* Mobile Sticky Bottom Pay Now Bar (Won Lot) */}
+      {user && auction.status === 'payment_pending' && auction.winnerId === user.id && (
+        <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-nilami-ivory/95 backdrop-blur-md border-t border-nilami-green/40 px-4 py-3 shadow-lg safe-area-bottom">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <span className="block text-[10px] uppercase font-bold tracking-wider text-nilami-green-dark">
+                You Won This Lot
+              </span>
+              <span className="font-mono font-black text-base text-nilami-text truncate block">
+                {formatINR(auction.finalPrice || auction.currentPrice)}
+              </span>
+            </div>
+            <button
+              type="button"
+              disabled={checkingOut}
+              onClick={() => {
+                setCheckoutError(null);
+                setCheckingOut(true);
+                void startAuctionCheckout(auction.id, {
+                  onSuccessPath: (path) => navigate(path),
+                  onError: (msg) => setCheckoutError(msg),
+                  onSettled: () => setCheckingOut(false),
+                });
+              }}
+              className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed disabled:opacity-60 text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5"
+            >
+              {checkingOut ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <CreditCard className="w-3.5 h-3.5 text-nilami-sand" />
+              )}
+              <span>{checkingOut ? 'Opening...' : 'Pay Now'}</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Sticky Bottom Bid Bar */}
       {auction.status === 'active' && !countdown.isEnded && (
         <div className="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-nilami-ivory/95 backdrop-blur-md border-t border-nilami-border-strong px-4 py-3 shadow-lg safe-area-bottom">
@@ -757,7 +849,11 @@ export const AuctionDetailPage: React.FC = () => {
               className="shrink-0 min-h-[44px] px-5 py-2.5 rounded-xl bg-nilami-green-dark hover:bg-nilami-green-pressed text-white text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5"
             >
               <Gavel className="w-3.5 h-3.5 text-nilami-sand" />
-              <span>Bid {formatINR(auction.minNextBid)}</span>
+              <span>
+                {user && auction.highestBidderId === user.id
+                  ? 'You Lead'
+                  : `Bid ${formatINR(auction.minNextBid)}`}
+              </span>
             </button>
           </div>
         </div>

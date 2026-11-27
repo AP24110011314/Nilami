@@ -100,6 +100,7 @@ export const envSchema = z.object({
   STRIPE_SECRET_KEY: z.string().default('sk_test_xxx'),
   STRIPE_WEBHOOK_SECRET: z.string().default('whsec_xxx'),
   RAZORPAY_KEY_ID: z.string().optional().default(''),
+  VITE_RAZORPAY_KEY_ID: z.string().optional().default(''),
   RAZORPAY_KEY_SECRET: z.string().optional().default(''),
   RAZORPAY_WEBHOOK_SECRET: z.string().optional().default(''),
   PAYMENT_WINDOW_MINUTES: z.coerce.number().default(2880),

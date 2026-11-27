@@ -15,6 +15,8 @@ export class MockPaymentProvider implements IPaymentProvider {
     return {
       sessionId,
       checkoutUrl: `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}&mock=true`,
+      provider: 'mock',
+      mode: 'mock',
     };
   }
 

@@ -30,6 +30,27 @@ interface RequestOptions extends RequestInit {
   retryOn401?: boolean;
 }
 
+export interface CheckoutSessionResponse {
+  checkoutUrl: string;
+  sessionId: string;
+  provider?: 'stripe' | 'razorpay' | 'mock';
+  mode?: 'razorpay_order' | 'razorpay_link' | 'stripe_checkout' | 'mock';
+  razorpay?: {
+    keyId: string;
+    orderId: string;
+    amount: number;
+    currency: string;
+    name: string;
+    description: string;
+    prefill: {
+      name: string;
+      email: string;
+    };
+    notes: Record<string, string>;
+  };
+  sandboxReason?: string;
+}
+
 class ApiClient {
   private readonly baseUrl: string;
   private isRefreshing = false;
@@ -279,7 +300,7 @@ class ApiClient {
 
   // Payments Endpoints (Phase 6)
   public async createCheckoutSession(auctionId: string) {
-    return this.post<{ checkoutUrl: string; sessionId: string }>(`/payments/checkout/${auctionId}`);
+    return this.post<CheckoutSessionResponse>(`/payments/checkout/${auctionId}`);
   }
 
   public async getPaymentStatus(auctionId: string) {

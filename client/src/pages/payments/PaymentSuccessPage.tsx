@@ -11,6 +11,7 @@ export const PaymentSuccessPage: React.FC = () => {
   const [searchParams] = useSearchParams();
   const auctionId = searchParams.get('auction') || '';
   const isMock = searchParams.get('mock') === 'true';
+  const sandboxReason = searchParams.get('reason') || '';
   const providerParam = searchParams.get('provider') || PAYMENT_PROVIDER;
   const rzpPaymentId = searchParams.get('razorpay_payment_id') || '';
   const rzpLinkId = searchParams.get('razorpay_payment_link_id') || '';
@@ -225,7 +226,9 @@ export const PaymentSuccessPage: React.FC = () => {
             {isMock && (
               <div className="pt-4 border-t border-nilami-border space-y-3">
                 <p className="text-[11px] text-nilami-warning-dark font-semibold">
-                  Demo Mode: simulate instant webhook callback
+                  {sandboxReason
+                    ? `Sandbox Fallback (${sandboxReason})`
+                    : 'Demo Mode: simulate instant webhook callback'}
                 </p>
                 <button
                   type="button"

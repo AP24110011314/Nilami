@@ -66,6 +66,8 @@ export class StripePaymentProvider implements IPaymentProvider {
     return {
       sessionId: session.id,
       checkoutUrl: session.url || `${env.CLIENT_URL}/payments/success?auction=${params.auctionId}`,
+      provider: 'stripe',
+      mode: 'stripe_checkout',
     };
   }
 
